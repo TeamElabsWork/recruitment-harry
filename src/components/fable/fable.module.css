@@ -1,0 +1,382 @@
+/*
+ * The Fable of the Three Relics: a papercut shadow theatre.
+ * Every continuous loop here animates transform or opacity only, so the
+ * compositor runs it. Loops are paused while the section is off screen
+ * (the stage carries data-run="0").
+ */
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+  background: #070504;
+  isolation: isolate;
+  contain: layout paint;
+}
+
+.stage[data-run="0"] *,
+.stage[data-run="0"] *::before,
+.stage[data-run="0"] *::after {
+  animation-play-state: paused !important;
+}
+
+/* ── The paper screen and the lamp behind it ─────────────────────────── */
+
+.backlight {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 58% 52% at 54% 50%, #61391a 0%, #44270f 26%, #26150a 55%, #110a06 80%, #080605 100%);
+}
+
+/* Paper fibres: static, rasterised once. */
+.paper {
+  position: absolute;
+  inset: 0;
+  opacity: 0.22;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='420' height='420'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='0.012 0.09' numOctaves='3' seed='7'/><feColorMatrix values='0 0 0 0 0.55  0 0 0 0 0.36  0 0 0 0 0.18  0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>");
+  background-size: 420px 420px;
+  mix-blend-mode: soft-light;
+}
+
+/* The flame behind the screen: an irregular, dim breathing. */
+.flicker {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 42% 40% at 55% 52%, rgba(214, 132, 52, 0.26), rgba(214, 132, 52, 0) 72%);
+  animation: flicker 4.3s ease-in-out infinite;
+}
+
+@keyframes flicker {
+  0% { opacity: 0.78; }
+  9% { opacity: 0.95; }
+  14% { opacity: 0.7; }
+  23% { opacity: 1; }
+  31% { opacity: 0.84; }
+  44% { opacity: 0.93; }
+  52% { opacity: 0.68; }
+  61% { opacity: 0.97; }
+  73% { opacity: 0.8; }
+  86% { opacity: 0.92; }
+  100% { opacity: 0.78; }
+}
+
+.smoke {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(196, 150, 98, 0.075), rgba(196, 150, 98, 0));
+  animation: smoke var(--d, 38s) ease-in-out var(--delay, 0s) infinite alternate;
+}
+
+@keyframes smoke {
+  from { transform: translate3d(-8vw, 2vh, 0) scale(1); }
+  to { transform: translate3d(9vw, -4vh, 0) scale(1.18); }
+}
+
+/* ── The puppet box: 1200 × 1000 units, scenery spills past its edges ── */
+
+.box {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  width: 138vw;
+  aspect-ratio: 1200 / 1000;
+  transform: translate(-50%, -50%);
+}
+
+@media (min-width: 768px) {
+  .box {
+    top: 47%;
+    width: min(100vw, 120svh);
+  }
+}
+
+/* A slow "camera breath" so even the held frames are alive. */
+.drift {
+  position: absolute;
+  inset: 0;
+  animation: drift 14s ease-in-out infinite alternate;
+}
+
+@keyframes drift {
+  from { transform: scale(1) translate3d(0, 0, 0); }
+  to { transform: scale(1.018) translate3d(-0.4%, -0.6%, 0); }
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+}
+
+.live {
+  will-change: transform, opacity;
+}
+
+.piece {
+  position: absolute;
+}
+
+.piece > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.glow {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* ── Puppet motion ───────────────────────────────────────────────────── */
+
+.bob {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 96%;
+  animation: bob var(--bob, 1.5s) ease-in-out var(--delay, 0s) infinite alternate;
+}
+
+@keyframes bob {
+  from { transform: translate3d(0, 0, 0) rotate(-1.4deg); }
+  to { transform: translate3d(0, -2.2%, 0) rotate(1.6deg); }
+}
+
+.sway {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+  animation: sway var(--sway, 7s) ease-in-out var(--delay, 0s) infinite alternate;
+}
+
+@keyframes sway {
+  from { transform: rotate(-1.3deg); }
+  to { transform: rotate(1.5deg); }
+}
+
+.spin {
+  position: absolute;
+  inset: 0;
+  animation: spin var(--spin, 60s) linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.spinRev {
+  position: absolute;
+  inset: 0;
+  animation: spin var(--spin, 60s) linear infinite reverse;
+}
+
+.pulse {
+  animation: pulse var(--pulse, 3.2s) ease-in-out var(--delay, 0s) infinite alternate;
+}
+
+@keyframes pulse {
+  from { opacity: 0.62; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1.04); }
+}
+
+.twinkle {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #e9cf95;
+  box-shadow: 0 0 6px 1px rgba(233, 190, 120, 0.5);
+  animation: twinkle var(--d, 3s) ease-in-out var(--delay, 0s) infinite alternate;
+}
+
+@keyframes twinkle {
+  from { opacity: 0.12; transform: scale(0.6); }
+  to { opacity: 0.75; transform: scale(1); }
+}
+
+.beam {
+  position: absolute;
+  transform-origin: 50% 100%;
+  background: linear-gradient(to top, rgba(232, 168, 84, 0.3), rgba(232, 168, 84, 0));
+  clip-path: polygon(46% 100%, 54% 100%, 100% 0, 0 0);
+  animation: beam var(--d, 9s) ease-in-out var(--delay, 0s) infinite alternate;
+}
+
+@keyframes beam {
+  from { transform: rotate(calc(var(--r, 0deg) - 3deg)); opacity: 0.55; }
+  to { transform: rotate(calc(var(--r, 0deg) + 3deg)); opacity: 1; }
+}
+
+.sweep {
+  position: absolute;
+  transform-origin: 0% 50%;
+  background: linear-gradient(to right, rgba(236, 176, 92, 0.34), rgba(236, 176, 92, 0));
+  clip-path: polygon(0 46%, 100% 0, 100% 100%, 0 54%);
+  animation: sweep 7s ease-in-out infinite alternate;
+}
+
+@keyframes sweep {
+  from { transform: rotate(-24deg); }
+  to { transform: rotate(10deg); }
+}
+
+/* ── Curtains ────────────────────────────────────────────── */
+
+.curtain {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 51%;
+}
+
+.curtainCloth {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, rgba(10, 3, 3, 0.55), rgba(10, 3, 3, 0) 28%, rgba(10, 3, 3, 0) 70%, rgba(10, 3, 3, 0.7)),
+    repeating-linear-gradient(90deg, #220a0a 0, #3f1412 2.2vw, #5a1d18 3.3vw, #3a1210 4.6vw, #220a0a 6.4vw);
+  animation: cloth 6s ease-in-out infinite alternate;
+}
+
+.curtainL .curtainCloth {
+  transform-origin: 0 0;
+  box-shadow: inset -2px 0 0 rgba(217, 191, 127, 0.55), inset -10px 0 18px rgba(0, 0, 0, 0.6);
+}
+
+.curtainR .curtainCloth {
+  transform-origin: 100% 0;
+  box-shadow: inset 2px 0 0 rgba(217, 191, 127, 0.55), inset 10px 0 18px rgba(0, 0, 0, 0.6);
+}
+
+@keyframes cloth {
+  from { transform: skewX(-0.6deg); }
+  to { transform: skewX(0.6deg); }
+}
+
+
+/* ── Embers and grain ────────────────────────────────────────────────── */
+
+.ember {
+  position: absolute;
+  bottom: -3%;
+  left: var(--x);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffe2ae 0%, #e7954a 42%, rgba(231, 149, 74, 0) 72%);
+  opacity: 0;
+  animation: rise var(--d) linear var(--delay) infinite;
+}
+
+@keyframes rise {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  12% { opacity: var(--o); }
+  50% { transform: translate3d(var(--dx), -55svh, 0); }
+  82% { opacity: calc(var(--o) * 0.55); }
+  100% { transform: translate3d(calc(var(--dx) * -0.5), -112svh, 0); opacity: 0; }
+}
+
+.grain {
+  position: absolute;
+  inset: -40%;
+  opacity: 0.09;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.8  0 0 0 0 0.7  0 0 0 0 0.55  0 0 0 1.1 -0.25'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  background-size: 200px 200px;
+  animation: grain 0.9s steps(5) infinite;
+}
+
+@keyframes grain {
+  0% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(-3%, 2%, 0); }
+  40% { transform: translate3d(2%, -4%, 0); }
+  60% { transform: translate3d(-4%, -1%, 0); }
+  80% { transform: translate3d(3%, 3%, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 75% 70% at 50% 48%, rgba(5, 3, 2, 0) 55%, rgba(5, 3, 2, 0.78) 100%),
+    linear-gradient(to bottom, rgba(5, 3, 2, 0) 62%, rgba(5, 3, 2, 0.72) 100%);
+}
+
+/* ── Storybook text ──────────────────────────────────────────────────── */
+
+.page {
+  position: absolute;
+  left: 50%;
+  bottom: max(4.5svh, 22px);
+  width: min(40rem, 88vw);
+  transform: translateX(-50%);
+}
+
+.pool {
+  position: absolute;
+  inset: -3.5rem -5rem -2.5rem;
+  z-index: -1;
+  background: radial-gradient(ellipse 50% 50% at 50% 55%, rgba(6, 4, 3, 0.86), rgba(6, 4, 3, 0.55) 55%, rgba(6, 4, 3, 0) 100%);
+}
+
+.prose {
+  font-family: var(--font-narrative);
+  font-size: clamp(1.02rem, 1.05rem + 0.45vw, 1.42rem);
+  line-height: 1.55;
+  color: #dccaa4;
+  text-wrap: pretty;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.9);
+}
+
+.cap {
+  position: relative;
+  float: left;
+  margin: 0.08em 0.16em 0 0;
+  width: 2.45em;
+  height: 2.45em;
+  display: grid;
+  place-items: center;
+}
+
+.capLetter {
+  position: relative;
+  font-family: var(--font-display);
+  font-size: 2.2em;
+  line-height: 1;
+  transform: translateY(0.04em);
+}
+
+.capFrame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.ch {
+  color: inherit;
+}
+
+.moral {
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-size: clamp(1.45rem, 1.1rem + 1.6vw, 2.5rem);
+  line-height: 1.18;
+  text-align: center;
+  color: #e6d3a8;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.9);
+  text-wrap: balance;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage * {
+    animation: none !important;
+  }
+}
