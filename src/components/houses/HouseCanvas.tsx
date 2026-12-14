@@ -6,6 +6,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
 import { HOUSES, type House } from "@/config/houses";
 import type { QualityTier } from "@/stores/experience";
+import { DPR_RANGE } from "@/lib/device";
 import { emblemFor, shieldInner, shieldOutline, type Poly } from "./crestGeometry";
 import { buildMotifField } from "./motifField";
 import { houseState } from "./houseState";
@@ -415,7 +416,7 @@ export default function HouseCanvas({
     <Canvas
       className="!absolute inset-0"
       frameloop={active ? "always" : "never"}
-      dpr={tier === "high" ? [1, 1.75] : tier === "medium" ? [1, 1.4] : [0.75, 1]}
+      dpr={DPR_RANGE[tier]}
       gl={{ antialias: tier !== "low", alpha: true, powerPreference: "high-performance", stencil: false }}
       camera={{ fov: 32, near: 0.1, far: 60, position: [0, 0, 10] }}
       onCreated={({ gl }) => {

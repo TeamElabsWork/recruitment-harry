@@ -3,13 +3,8 @@
 import { useState } from "react";
 import { PerformanceMonitor } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
-import { useExperience, type QualityTier } from "@/stores/experience";
-
-const DPR_RANGE: Record<QualityTier, [number, number]> = {
-  high: [1, 1.75],
-  medium: [0.85, 1.4],
-  low: [0.7, 1],
-};
+import { useExperience } from "@/stores/experience";
+import { DPR_RANGE } from "@/lib/device";
 
 /**
  * Measures real frame times and adapts: first the device pixel ratio moves
