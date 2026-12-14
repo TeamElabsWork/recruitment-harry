@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { detectDevice } from "@/lib/device";
 import { useExperience, type QualityTier } from "@/stores/experience";
 import { useLoading, LOADING_TASKS } from "@/stores/loading";
@@ -51,9 +52,33 @@ export function ExperienceProvider() {
       document.documentElement.classList.toggle("reduced-motion", mq.matches);
     };
     mq.addEventListener("change", onChange);
+
+    // The phone layout follows the screen: a window narrowed below 768 px, a rotated
+    // tablet or DevTools' device mode switches layouts without a reload. The quality
+    // tier is left alone; only the layout flags change.
+    const touchMq = window.matchMedia("(hover: none) and (pointer: coarse)");
+    let resizeTimer = 0;
+    const onResize = () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        const touch = touchMq.matches;
+        const mobile = touch || window.innerWidth < 768;
+        const cur = useExperience.getState().device;
+        if (cur.mobile === mobile && cur.touch === touch) return;
+        setDevice({ mobile, touch });
+        // Sections swap layouts and change height: re-measure every scroll trigger
+        // once they have re-rendered, or later animations fire at the old positions.
+        window.setTimeout(() => ScrollTrigger.refresh(), 400);
+      }, 200);
+    };
+    window.addEventListener("resize", onResize);
+    touchMq.addEventListener("change", onResize);
     return () => {
       alive = false;
       mq.removeEventListener("change", onChange);
+      window.removeEventListener("resize", onResize);
+      touchMq.removeEventListener("change", onResize);
+      window.clearTimeout(resizeTimer);
     };
   }, [register, report, drop, setDevice, setLiteMode]);
 
