@@ -1,0 +1,191 @@
+# Implementation progress
+
+Last updated: 11 December 2026.
+
+## Status by phase
+
+| Phase | Scope | Status |
+| --- | --- | --- |
+| 1 | Architecture, design tokens, fonts, stores, loading registry | Done |
+| 2 | Preloader (real progress, engraved crest, skip, lightweight option) | Done |
+| 3–4 | Hero: real-time 3D chamber, mechanical gate, scroll choreography, "Enter the Chamber" | Done |
+| 5 | Wand cursor, navigation, procedural sound (off by default), smooth scroll | Done |
+| 5b | Serpent's Vault (second section): supplied standalone three.js scene in a frame | Done |
+| 6 | Map of the grounds: unfolding parchment, ink drawing, footsteps, hidden ink | Done |
+| 7 | Four houses showcase: 3D crests, particles, house backdrops, domains, join CTA | Done |
+| 8 | Legacy and timeline; Hall of Artefacts with catalogue dialog | Done (content is placeholder) |
+| 9 | Sorting Ceremony: 8 questions, visible weights, explained result | Done |
+| 10 | Enchanted Diary: 5-step application, page turns, handwritten validation | Done |
+| 11 | API route, Postgres schema, confirmation letter (envelope → seal → letter) | Done |
+| 12–13 | Mobile, accessibility and performance passes | Partly done (see below) |
+
+## How each part was verified
+
+All checks ran in headless Chrome (Playwright) on the development laptop, which
+has an RTX 4060 GPU using Direct3D 11 through ANGLE.
+
+- `npx tsc --noEmit`: no errors.
+- `npm run lint`: no problems.
+- `next build`: succeeds. `/` is prerendered as static; `/api/recruitment` is dynamic.
+- **Hero:** screenshots at scroll progress 0, 0.3, 0.62, 0.8 and 0.9, at
+  1600×900 (high tier) and 390×844. Frame rate measured at about 128–166 fps at
+  1600×900 and DPR 1 on this laptop only. **This is not a claim about other hardware.**
+- **Reduced motion:** the hero becomes a short static scene and the map shows
+  already drawn. Legacy content is visible without animation; the sorting
+  agent checked this by script.
+- **Sections:** map, houses, legacy, artefacts and sorting were screenshotted at
+  1600×900 and 390×844 at several points in each animation. The sorting quiz was
+  completed using only the keyboard.
+- **Application flow:** driven end to end at 1440×900 and 390×844:
+  - cover opens and validation annotations show;
+  - choosing a house filters its disciplines;
+  - the review page shows all answers;
+  - a missing consent is caught;
+  - submission succeeds, followed by the confirmation sequence;
+  - a duplicate roll number returns the applicant to page I with the error on that field.
+- **API**, tested against a local PostgreSQL 18 database:
+  - insert → 201 with a reference;
+  - duplicate email → 409;
+  - invalid body → 422 with an error per field;
+  - honeypot → 200 with nothing stored;
+  - cross-origin → 403; non-JSON → 415;
+  - no `DATABASE_URL` → 503 with a clear message;
+  - 6th attempt within 10 minutes in production mode → 429.
+- **Secrets:** the client bundles in `.next/static` were searched for the
+  connection string and the `DATABASE_URL` name. Neither appears.
+
+## Not yet verified
+
+- **Real phones and low-end GPUs.** Mobile was only emulated on the desktop GPU.
+  The quality tiers and the automatic downgrade exist, but their thresholds have
+  not been tuned on real devices.
+- **Lighthouse, Core Web Vitals and bundle analysis** have not been run. The
+  client chunks total about 2.4 MB before compression; most of that is three.js
+  and the 3D scene, loaded after first paint.
+- **Screen readers.** The site was built with semantic structure, labels,
+  live regions and focus management, but not yet tested with NVDA, VoiceOver
+  or TalkBack.
+- **Safari and Firefox.**
+
+## Known issues and limitations
+
+- **Content:** timeline, projects, contact email, university and social links
+  are clearly marked placeholders. See [ASSET_REQUIREMENTS.md](ASSET_REQUIREMENTS.md).
+- **3D models:** no GLB files are used or included. The chamber is entirely
+  procedural. See section 4 of [ASSET_REQUIREMENTS.md](ASSET_REQUIREMENTS.md)
+  for optional upgrades.
+- **Rate limit:** kept in memory per server instance and skipped in development.
+  On serverless hosting, add a platform rate limit too.
+- **Navigation:** while the Sorting Ceremony is in view, "Our Houses" is
+  highlighted. This is intentional: there is no separate nav item for the ceremony.
+- **Houses showcase:** at the exact midpoint between two houses, the text column
+  is briefly empty.
+- **Map:** on mobile, the footprints render small, about 7×15 px.
+- **Dev-only warnings:**
+  - `THREE.Clock` deprecation, from @react-three/fiber;
+  - "image detected as LCP" for lazy backdrops, which appears only when a test
+    jumps straight to a section.
+
+## The Serpent's Vault
+
+The second section embeds `public/scenes/serpent-chamber.html`. This is a standalone
+three.js page supplied by the team; its only change is that mouse-wheel zoom is turned off,
+so the wheel scrolls the site. It loads three.js and the Draco decoder from public CDNs
+(jsdelivr, gstatic), so it needs an internet connection. It also requests the optional
+`public/scenes/models/serpent-skull.glb` and logs a harmless 404 when that file is absent.
+
+Its code builds Quidditch brooms, a Golden Snitch, a Hogwarts-castle painting and
+"Hogwarts letters". These are franchise-specific motifs and conflict with the
+brief's rule against Harry Potter assets. Review them before a public launch.
+
+## Next steps
+
+1. Replace placeholders with real E Labs content and photographs.
+2. Create the production database and run `db/schema.sql`. Set `DATABASE_URL`
+   in the host's environment settings.
+3. Test on two or three real phones, including a mid-range Android. Adjust the
+   tier thresholds in `src/lib/device.ts` if needed.
+4. Run Lighthouse and a screen-reader pass, then fix what they find.
+5. Optional: commission the 3D models and recorded audio listed in the asset
+   requirements.
+
+## Round: motion-graphics pass, new set pieces, loading performance
+
+**New sections** (page order: hero, vault, map, houses, legacy, **fable**, **duel**, projects, sorting, **whisper**, recruitment, footer):
+- `src/components/fable/`, *The Fable of the Three Relics*: an original tale told as a papercut shadow theatre, scrubbed by scroll. It deliberately avoids the franchise's "three brothers" story, symbol and gifts.
+- `src/components/duel/`, *The Duel*: an R3F arena with two procedurally modelled wands whose green and red beams collide. There is an SVG fallback for lite mode or no WebGL. A lost WebGL context is rebuilt; the fallback is used only after 3 losses.
+- `src/components/whisper/`, *The Whispering Diary*: handwriting inks in, soaks into the paper and dissolves, then a reply writes itself. It is driven by WebGL paper shaders, falls back to 2D canvas, and also accepts typed input.
+
+**No photos below the map.** Legacy, projects, sorting, recruitment and the footer now use procedural or animated graphics only. Unused webp files were removed from `public/images`. What remains is the map's photographic paper, desk, compass, ink blot and wax seal, plus `vault-poster.webp` (the no-WebGL/lite still).
+
+**Loading** (headless Chrome, RTX 4060, 1440×900, production build; my measurements):
+- **Preloader time:** 15.3 s → 13.4 s.
+- **Worst main-thread freeze during preload:** 2.9–4.6 s (dev) → about 2.4 s (production).
+- **Worst frame during the reveal:** about 0.3 s. Previously the 1.5 s shader-link stall landed inside the reveal.
+- **Fixes:**
+  1. The hero warms up shaders for render targets as well as the canvas (`ChamberScene` ShaderWarmup), and the canvas does not render until compiling is done.
+  2. The first frames render before the task reports done.
+  3. The chamber's PBR textures are generated in a Web Worker (`src/lib/three/textureWorker.ts` and `textureKernels.ts`).
+  4. The preloader writes progress to the DOM with no per-frame React render, its SVG blur filter is gone, and its ambient motion is CSS on the compositor.
+- **Remaining costs:** the vault's `heightToNormalTexture`, about 1.1 s, still runs on the main thread (in its iframe, which shares the process), and some late shader variants still link.
+
+**Section fps at 1× CPU** (production build, wheel scroll; avg / worst frame):
+
+| Section | Avg fps | Worst frame |
+| --- | --- | --- |
+| chamber | 53 | 333 ms |
+| vault | 52 | 439 ms |
+| map | 60 | 92 ms |
+| houses | 53 | 53 ms |
+| legacy | 58 | 108 ms |
+| fable | 57 | 286 ms |
+| duel | 57 | 261 ms |
+| projects | 54 | 275 ms |
+| sorting | 61 | 19 ms |
+
+Not yet re-measured at 4× CPU throttle on a quiet machine.
+
+## Round: Codex of Disciplines, one diary, slimmer Legacy
+
+- **The Codex of Disciplines** (`src/components/disciplines/`): the motion graphics for the 15 domains, ported from the old E-Labs site and restyled in gilt and sepia. Domain data comes from `houses.ts`, which follows the prerequisites PDF. The section has:
+  - an intro constellation;
+  - house tabs with one animated plate per discipline;
+  - a path of four seals;
+  - a link to download the PDF.
+- **Statistics removed from two visuals:** the old site's figures ("10K+" community reach, "12,400" active users) were replaced with wording, because they could not be verified.
+- **Legacy:** the portrait gallery and the chronicle timeline are gone. Their files were moved out of the project, so the section is now the opening plus the grimoire.
+- **One diary:** the Whispering Diary is now the closed state of the Enchanted Diary, in the recruitment section. "Open the diary" fades it out and brings the same book in, open at the application pages. The standalone whisper section was removed from the page.
+- **Hero:** guarded the GSAP calls for overlay elements that were removed earlier. This clears the "target not found" warnings.
+- **Checks:** `tsc`, `eslint .` and `next build` pass. The dev-server console sweep shows only the library's THREE.Clock deprecation warning.
+- **Frame rates:** the codex agent measured them on the dev server: 57–60 fps while scrolling. Each plate change has one slow frame (about 50 ms) in dev mode. Not re-measured on a production build.
+
+## Round: preloader logo, faster loading, codex and sorting merged
+
+- **Logo fix:** each path in `ElabsLogo` began with a relative `m`. When the preloader joined the nine rays into one path, every ray was placed relative to the end of the previous one, so they scattered. All path starts are now absolute (`M`).
+- **Wand duel warm-up:** shaders are now compiled for the EffectComposer's HalfFloat target instead of the canvas. Shader programs depend on the target they draw into, so the first real frame used to recompile everything synchronously. The first warm-up render went from 1338 ms to 411 ms on the dev server.
+- **Preloader ending:** shorter hold (650 → 320 ms), shorter ember dissolve (1.8 → 1.3 s) and a faster overlay fade.
+- **Measured** on the production build, headless Chrome, RTX 4060, 1440×900, three runs:
+  - preloader on screen: about 12.2 s before, 8.5–9.7 s after;
+  - worst main-thread stall during loading: 2.3 s before, about 0.7 s after.
+- **Codex and sorting merged:** `CodexOpening` (the constellation) now comes before the Sorting Ceremony. Scrolling gathers the 15 stars into an orb, the orb drops away, and the ceremony's armillary blooms out of it (the scrubbed `data-arrive` scale). The plates, the seal path and the call to action follow the ceremony, in section `#codex`.
+
+## Round: loader stuck at 99%, smoother loader
+
+- **Stuck at 099:** when the page opened scrolled down (the browser restores scroll position, and dev hot reloads do too), the hero canvas was off screen. Its render loop never started, so the shader task stayed at 0.9 (98.7%).
+  - Fix: `ExperienceCanvas` keeps rendering until the warm-up frames are done, even off screen.
+  - Safety net: the Preloader finishes by itself if progress stalls at 90% or more for over 5 s.
+  - Verified: reloading while scrolled down now finishes in about 6.3 s on the production build; before, it never finished.
+- **Smoothness:** while scenes compile, the main thread still has stalls of 0.4–0.65 s: React mounting the page, the vault iframe building, and shader compiles.
+  - The loader no longer animates on the main thread. The progress ring and engraving spark (both rAF-driven) are replaced by a CSS-rotated comet along the ring. The logo now fills with light through transform transitions.
+  - Verified: during a deliberate 1.5 s main-thread block, the comet and the fill kept moving (compositor screenshots).
+  - The percentage number is still updated by JavaScript, so it can pause during a stall.
+- **Load time:** preloader 8.7–8.8 s on the production build, headless, RTX 4060.
+
+## Round: one shared ceremony circle, and one book
+
+- **CeremonyStage** (`src/components/sorting/CeremonyStage.tsx`): the codex opening and the Sorting Ceremony now play in front of a single sticky rune circle. Desktop only, the circle draws in and turns while the stars gather into the orb, then opens out as the armillary blooms. Neither section draws its own circle any more.
+- **One book:** the Charter (formerly `legacy/Grimoire.tsx`, now moved out of the project) is the cover of the Enchanted Diary.
+  - The tooled-leather `CharterCover` swings open on its spine as the book scrolls into view. On desktop the closed book shows only its right half.
+  - The diary starts writing only once the cover is open: `WhisperingDiary` takes `held`, `cover` and `leftNote`.
+  - The mission line from `LEGACY.mission` is written on the left page, on desktop only.
+  - Legacy is now its opening plus the account of the society.
