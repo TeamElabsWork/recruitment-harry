@@ -43,11 +43,22 @@ export function ThreeRelicsFable() {
     const stage = stageRef.current;
     if (!section || !stage || reducedMotion) return;
 
-    const ctx = gsap.context(() => {
-      const q = gsap.utils.selector(stage);
-      const $ = (f: string) => q(`[data-f="${f}"]`);
-      const draw = (f: string) => q(`[data-f="${f}"] [data-draw]`);
-      const tl = gsap.timeline({ paused: true, defaults: { ease: "none" } });
+    // The timeline has ~200 tweens over ~900 letter spans and ~120 strokes.
+    // Every tween's start state forces a style/layout pass, so building it in
+    // one go froze a phone-class CPU for 4-7 s (4x CPU throttling), behind the
+    // preloader or, if deferred, mid-scroll. Instead it is built in chapter-sized
+    // steps, one per task, starting when the section is within three screens.
+    // If the section comes into view first, the remaining steps run at once.
+    const q = gsap.utils.selector(stage);
+    const $ = (f: string) => q(`[data-f="${f}"]`);
+    const draw = (f: string) => q(`[data-f="${f}"] [data-draw]`);
+    const ctx = gsap.context(() => {}, stage);
+    let tl!: gsap.core.Timeline;
+    const steps: (() => void)[] = [];
+    const step = (fn: () => void) => steps.push(fn);
+
+    step(() => {
+      tl = gsap.timeline({ paused: true, defaults: { ease: "none" } });
 
       /* ── Prologue: the curtain rises ─────────────────────────────── */
       tl.fromTo($("title"), { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -50, duration: 4.5, ease: "power1.in" }, 0.6);
@@ -56,7 +67,9 @@ export function ThreeRelicsFable() {
       tl.fromTo($("backlight"), { opacity: 0.45 }, { opacity: 1, duration: 9 }, 1);
       tl.fromTo($("sky"), { yPercent: 5 }, { yPercent: 0, duration: 24 }, 0);
       tl.fromTo($("moon"), { yPercent: 26 }, { yPercent: 0, duration: 26, ease: "power1.out" }, 0);
+    });
 
+    step(() => {
       /* ── I · The road ────────────────────────────────────────────── */
       tl.fromTo($("far"), { xPercent: 3 }, { xPercent: 0, duration: 16, ease: "power1.out" }, 5);
       tl.fromTo($("mid"), { xPercent: 7 }, { xPercent: 0, duration: 16, ease: "power1.out" }, 5);
@@ -66,7 +79,9 @@ export function ThreeRelicsFable() {
       WALKERS.forEach((w, i) => {
         tl.fromTo($(`walk${i}`), { xPercent: w.from }, { xPercent: 0, duration: 13.5, ease: "power1.out" }, 6.5 + i * 0.5);
       });
+    });
 
+    step(() => {
       /* ── II · The gate opens; the relics rise ────────────────────── */
       tl.fromTo($("gateLight"), { autoAlpha: 0, scale: 0.6 }, { autoAlpha: 1, scale: 1, duration: 5, ease: "power2.out" }, 23.5);
       tl.fromTo($("archLight"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 3 }, 24);
@@ -84,7 +99,9 @@ export function ThreeRelicsFable() {
       tl.to($("mid"), { autoAlpha: 0, yPercent: 3, duration: 3 }, 33.5);
       tl.to($("far"), { opacity: 0.4, duration: 3 }, 33.5);
       tl.to($("road"), { opacity: 0, duration: 2 }, 33.5);
+    });
 
+    step(() => {
       /* ── III · The Key: a corridor of doors ──────────────────────── */
       tl.fromTo($("vKey"), { autoAlpha: 0, scale: 1.14 }, { autoAlpha: 1, scale: 1, duration: 3.5, ease: "power2.out" }, 34.5);
       tl.fromTo($("kEnd"), { autoAlpha: 0.25 }, { autoAlpha: 1, duration: 6 }, 37.5);
@@ -99,7 +116,9 @@ export function ThreeRelicsFable() {
       }
       tl.to($("kEnd"), { autoAlpha: 0.2, duration: 2 }, 45.5);
       tl.to($("vKey"), { autoAlpha: 0, scale: 0.95, duration: 2.2, ease: "power2.in" }, 47.4);
+    });
 
+    step(() => {
       /* ── IV · The Lens: wheels within wheels ─────────────────────── */
       tl.fromTo($("vLens"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 2.5 }, 48.6);
       tl.fromTo($("lensGroup"), { scale: 0.72, rotate: -24 }, { scale: 1, rotate: 0, duration: 4, ease: "power3.out" }, 48.6);
@@ -116,7 +135,9 @@ export function ThreeRelicsFable() {
       tl.to($("vLens"), { autoAlpha: 0, duration: 2.2 }, 60);
       tl.fromTo($("moonDisc"), { autoAlpha: 1 }, { autoAlpha: 0, duration: 2 }, 48.6);
       tl.to($("moonDisc"), { autoAlpha: 1, duration: 2.5 }, 61);
+    });
 
+    step(() => {
       /* ── V · The Brush: wonders painted across the sky ───────────── */
       tl.fromTo($("vBrush"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 2.5 }, 61.2);
       tl.fromTo($("bWalker"), { xPercent: -300 }, { xPercent: 0, duration: 6, ease: "power1.out" }, 61.5);
@@ -130,10 +151,12 @@ export function ThreeRelicsFable() {
       tl.to($("mural"), { opacity: 0.35, duration: 2.4 }, 71);
       tl.to($("bGlow"), { autoAlpha: 0.3, duration: 2.4 }, 71);
       tl.to($("vBrush"), { autoAlpha: 0, duration: 2.2 }, 73.6);
+    });
 
-      // Every chapter from here plays L units later than it did with three relics.
-      const L = 12.5;
+    // Every chapter from here plays L units later than it did with three relics.
+    const L = 12.5;
 
+    step(() => {
       /* ── VI · The Lantern: the tower they raised ──────────────────── */
       tl.fromTo($("vLantern"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 2.5 }, 61.2 + L);
       tl.fromTo($("lnWalker"), { xPercent: -380 }, { xPercent: 0, duration: 9, ease: "power1.out" }, 61.5 + L);
@@ -148,7 +171,9 @@ export function ThreeRelicsFable() {
       tl.fromTo($("lampGlow"), { autoAlpha: 0, scale: 0.4 }, { autoAlpha: 1, scale: 1, duration: 2, ease: "power2.out" }, 71.2 + L);
       tl.fromTo($("sweep"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 2 }, 71.6 + L);
       tl.to($("vLantern"), { autoAlpha: 0, duration: 2.2 }, 73.6 + L);
+    });
 
+    step(() => {
       /* ── VII · The shared light ───────────────────────────────────── */
       tl.fromTo($("vMerge"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 2.5 }, 74.6 + L);
       tl.to($("far"), { opacity: 0.75, duration: 4 }, 74.6 + L);
@@ -172,43 +197,48 @@ export function ThreeRelicsFable() {
       tl.fromTo(q('[data-f="emblem"] [data-fill]'), { opacity: 0 }, { opacity: 1, duration: 2 }, 84 + L);
       tl.fromTo(q('[data-f="emblem"] [data-stars]'), { opacity: 0 }, { opacity: 1, duration: 1.5 }, 84.6 + L);
       tl.fromTo($("emGlow"), { autoAlpha: 0, scale: 0.5 }, { autoAlpha: 1, scale: 1, duration: 4, ease: "power2.out" }, 83 + L);
+    });
 
+    step(() => {
       /* ── VIII · The moral; embers carry on into the next room ─────── */
       // The puppets are lowered beneath the stage; the light remains.
       for (let i = 0; i < 4; i++) tl.to($(`mf${i}`), { yPercent: 70, autoAlpha: 0, duration: 2.6, ease: "power2.in" }, 87.4 + L + i * 0.35);
       tl.fromTo($("emblemWrap"), { scale: 1, yPercent: 0 }, { scale: 1.06, yPercent: -2, duration: 12 }, 88 + L);
       tl.fromTo($("embers"), { opacity: 0.4 }, { opacity: 1, duration: 8 }, 85 + L);
       tl.fromTo($("dusk"), { autoAlpha: 0 }, { autoAlpha: 0.9, duration: 6.5, ease: "power1.in" }, 93.5 + L);
+    });
 
-      /* ── Storybook text: frame draws, initial stamps, ink runs ──── */
-      const inkBeat = (f: string, start: number, end: number, last: boolean) => {
-        const el = $(f);
-        // Not every beat has every part (the moral has no drop cap, the first
-        // beats no icon); an empty selection is skipped so GSAP doesn't warn.
-        const inside = (s: string) => {
-          const found = q(`[data-f="${f}"] ${s}`);
-          return found.length ? found : null;
-        };
-        const ft = (t: Element[] | null, from: gsap.TweenVars, to: gsap.TweenVars, at: number) => {
-          if (t) tl.fromTo(t, from, to, at);
-        };
-        tl.fromTo(el, { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 1.4, ease: "power2.out" }, start);
-        ft(inside("[data-capdraw]"), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 2.6, stagger: 0.3 }, start + 0.2);
-        ft(inside("[data-capletter]"), { autoAlpha: 0, scale: 1.5 }, { autoAlpha: 1, scale: 1, duration: 1.4, ease: "power3.out" }, start + 0.5);
-        ft(inside("[data-capdot]"), { opacity: 0 }, { opacity: 1, duration: 1 }, start + 1.8);
-        ft(inside("[data-rule]"), { scaleX: 0 }, { scaleX: 1, duration: 2, ease: "power2.out" }, start + 0.3);
-        ft(inside("[data-domains]"), { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 1.6, ease: "power2.out" }, start + (end - start) * 0.45);
-        ft(inside("[data-icon] [data-draw]"), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 2.4, stagger: 0.15 }, start + 0.3);
-        const chars = inside("[data-ch]");
-        ft(
-          chars,
-          { opacity: 0, color: "#f2c77a" },
-          { opacity: 1, color: "#dccaa4", duration: 0.9, stagger: { amount: (end - start) * 0.36 } },
-          start + 0.9,
-        );
-        if (!last) tl.to(el, { autoAlpha: 0, y: -16, duration: 1.3, ease: "power2.in" }, end - 1.3);
+    /* ── Storybook text: frame draws, initial stamps, ink runs ──── */
+    const inkBeat = (f: string, start: number, end: number, last: boolean) => {
+      const el = $(f);
+      // Not every beat has every part (the moral has no drop cap, the first
+      // beats no icon); an empty selection is skipped so GSAP doesn't warn.
+      const inside = (s: string) => {
+        const found = q(`[data-f="${f}"] ${s}`);
+        return found.length ? found : null;
       };
-      BEATS.forEach((b, i) => inkBeat(`beat${i}`, b.at[0], b.at[1], false));
+      const ft = (t: Element[] | null, from: gsap.TweenVars, to: gsap.TweenVars, at: number) => {
+        if (t) tl.fromTo(t, from, to, at);
+      };
+      tl.fromTo(el, { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 1.4, ease: "power2.out" }, start);
+      ft(inside("[data-capdraw]"), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 2.6, stagger: 0.3 }, start + 0.2);
+      ft(inside("[data-capletter]"), { autoAlpha: 0, scale: 1.5 }, { autoAlpha: 1, scale: 1, duration: 1.4, ease: "power3.out" }, start + 0.5);
+      ft(inside("[data-capdot]"), { opacity: 0 }, { opacity: 1, duration: 1 }, start + 1.8);
+      ft(inside("[data-rule]"), { scaleX: 0 }, { scaleX: 1, duration: 2, ease: "power2.out" }, start + 0.3);
+      ft(inside("[data-domains]"), { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 1.6, ease: "power2.out" }, start + (end - start) * 0.45);
+      ft(inside("[data-icon] [data-draw]"), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 2.4, stagger: 0.15 }, start + 0.3);
+      const chars = inside("[data-ch]");
+      ft(
+        chars,
+        { opacity: 0, color: "#f2c77a" },
+        { opacity: 1, color: "#dccaa4", duration: 0.9, stagger: { amount: (end - start) * 0.36 } },
+        start + 0.9,
+      );
+      if (!last) tl.to(el, { autoAlpha: 0, y: -16, duration: 1.3, ease: "power2.in" }, end - 1.3);
+    };
+    BEATS.forEach((b, i) => step(() => inkBeat(`beat${i}`, b.at[0], b.at[1], false)));
+
+    step(() => {
       inkBeat("beatMoral", MORAL.at[0], MORAL.at[1], true);
       tl.fromTo(q('[data-f="beatMoral"] [data-coda]'), { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 2 }, MORAL.at[0] + 4.5);
       tl.to($("beatMoral"), { autoAlpha: 0, y: -12, duration: 2.5, ease: "power1.in" }, FABLE_END - 2.7);
@@ -223,8 +253,41 @@ export function ThreeRelicsFable() {
         animation: tl,
         scrub: 0.5,
       });
-    }, stage);
-    return () => ctx.revert();
+    });
+
+    let next = 0;
+    let timer = 0;
+    const runStep = () => ctx.add(steps[next++]);
+    const pump = () => {
+      if (next >= steps.length) return;
+      runStep();
+      timer = window.setTimeout(pump, 30);
+    };
+    const finish = () => {
+      window.clearTimeout(timer);
+      while (next < steps.length) runStep();
+    };
+    const near = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        near.disconnect();
+        if (next === 0) pump();
+      },
+      { rootMargin: "300% 0px" },
+    );
+    const inView = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      inView.disconnect();
+      finish();
+    });
+    near.observe(section);
+    inView.observe(section);
+    return () => {
+      window.clearTimeout(timer);
+      near.disconnect();
+      inView.disconnect();
+      ctx.revert();
+    };
   }, [reducedMotion, mobile]);
 
   if (reducedMotion) {
