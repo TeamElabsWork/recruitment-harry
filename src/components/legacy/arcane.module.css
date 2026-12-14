@@ -1,0 +1,134 @@
+/* Motion-graphic backdrops: every animation is transform/opacity only and
+   pauses while its section is off screen ([data-paused]). */
+
+.root[data-paused] *,
+.root[data-paused] {
+  animation-play-state: paused !important;
+}
+
+.spin {
+  animation: spin var(--d, 120s) linear infinite;
+  will-change: transform;
+}
+.spinRev {
+  animation: spin var(--d, 160s) linear infinite reverse;
+  will-change: transform;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.drift {
+  animation: drift var(--d, 40s) ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes drift {
+  from {
+    transform: translate3d(-2%, 1%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(2%, -2%, 0) scale(1.06);
+  }
+}
+
+.pulse {
+  animation: pulse var(--d, 6s) ease-in-out infinite alternate;
+  will-change: opacity, transform;
+}
+@keyframes pulse {
+  from {
+    opacity: 0.45;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+.twinkle {
+  animation: twinkle var(--d, 3s) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes twinkle {
+  from {
+    opacity: 0.15;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.sweep {
+  animation: sweep var(--d, 11s) ease-in-out infinite;
+  will-change: transform, opacity;
+}
+@keyframes sweep {
+  0% {
+    transform: translate3d(-60vw, 0, 0) skewX(-14deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 1;
+  }
+  70%,
+  100% {
+    transform: translate3d(120vw, 0, 0) skewX(-14deg);
+    opacity: 0;
+  }
+}
+
+.rise {
+  animation: rise var(--d, 9s) linear var(--delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+@keyframes rise {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  15% {
+    opacity: var(--o, 0.8);
+  }
+  85% {
+    opacity: var(--o, 0.8);
+  }
+  100% {
+    transform: translate3d(var(--dx, 0px), var(--dy, -40vh), 0);
+    opacity: 0;
+  }
+}
+
+.float {
+  animation: float var(--d, 6s) ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes float {
+  from {
+    transform: translate3d(0, 4%, 0);
+  }
+  to {
+    transform: translate3d(0, -4%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin,
+  .spinRev,
+  .drift,
+  .pulse,
+  .twinkle,
+  .sweep,
+  .rise,
+  .float {
+    animation: none !important;
+  }
+  .sweep,
+  .rise {
+    opacity: 0;
+  }
+}
