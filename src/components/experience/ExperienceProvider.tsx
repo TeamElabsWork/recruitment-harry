@@ -15,6 +15,7 @@ import { useLoading, LOADING_TASKS } from "@/stores/loading";
 export function ExperienceProvider() {
   const setDevice = useExperience((s) => s.setDevice);
   const setLiteMode = useExperience((s) => s.setLiteMode);
+  const tier = useExperience((s) => s.device.tier);
   const { register, report, drop } = useLoading.getState();
 
   useEffect(() => {
@@ -55,6 +56,11 @@ export function ExperienceProvider() {
       mq.removeEventListener("change", onChange);
     };
   }, [register, report, drop, setDevice, setLiteMode]);
+
+  // Exposes the current tier to CSS (html[data-quality]), including later automatic downgrades.
+  useEffect(() => {
+    document.documentElement.dataset.quality = tier;
+  }, [tier]);
 
   return null;
 }
