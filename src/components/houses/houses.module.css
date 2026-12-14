@@ -1,0 +1,138 @@
+/* House showcase: CSS-only pieces (fallback particles, masks, domain list) */
+
+.motes {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.mote {
+  position: absolute;
+  width: var(--s, 3px);
+  height: var(--s, 3px);
+  border-radius: 9999px;
+  background: var(--glow);
+  box-shadow: 0 0 10px 1px var(--glow);
+  opacity: 0;
+  animation: mote var(--d, 9s) linear var(--delay, 0s) infinite;
+}
+
+@keyframes mote {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  15% {
+    opacity: var(--o, 0.7);
+  }
+  85% {
+    opacity: var(--o, 0.7);
+  }
+  100% {
+    transform: translate3d(var(--dx, 0px), var(--dy, -120px), 0);
+    opacity: 0;
+  }
+}
+
+.crestFloat {
+  animation: crest-float 7s ease-in-out infinite;
+}
+
+@keyframes crest-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.mask {
+  display: block;
+  /* clip vertically only, so long names never lose their last letter */
+  clip-path: inset(-0.05em -100vw -0.12em -100vw);
+}
+
+.fold,
+.domains {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.7s var(--ease-chamber);
+}
+.fold[data-open="true"],
+.domains[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+.fold > div,
+.domains > div {
+  overflow: hidden;
+  min-height: 0;
+}
+.fold > div {
+  transition: opacity 0.5s var(--ease-chamber);
+}
+.fold[data-open="false"] > div {
+  opacity: 0;
+}
+
+.domainItem {
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 0.6s var(--ease-chamber),
+    transform 0.6s var(--ease-chamber);
+  transition-delay: calc(var(--i, 0) * 70ms + 120ms);
+}
+.domains[data-open="true"] .domainItem {
+  opacity: 1;
+  transform: none;
+}
+
+.indicatorBtn {
+  position: relative;
+  padding: 0.6rem 0;
+  font-family: var(--font-ui);
+  font-size: 0.66rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(242, 233, 215, 0.5);
+  transition: color 0.5s var(--ease-chamber);
+}
+.indicatorBtn:hover,
+.indicatorBtn:focus-visible,
+.indicatorBtn[aria-current="true"] {
+  color: rgba(242, 233, 215, 0.95);
+}
+.indicatorBtn::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.25rem;
+  height: 1px;
+  background: var(--house-glow, #b89b59);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.6s var(--ease-chamber);
+}
+.indicatorBtn[aria-current="true"]::after {
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mote,
+  .crestFloat {
+    animation: none;
+  }
+  .mote {
+    opacity: var(--o, 0.6);
+  }
+  .fold,
+  .fold > div,
+  .domains,
+  .domainItem {
+    transition: none;
+  }
+}
