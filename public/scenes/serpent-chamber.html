@@ -120,6 +120,19 @@
     // =========================================================================
     const stageEl = document.getElementById('stage');
     const canvas = document.getElementById('webgl-canvas');
+
+    // Quality tier from the host page (?q=high|medium|low; standalone = high).
+    // Integrated laptop GPUs and phones get a lower pixel ratio, a smaller
+    // shadow map and a 1024px scale texture instead of 2048px.
+    const QUALITY = (() => {
+      const q = new URLSearchParams(location.search).get('q');
+      return q === 'medium' || q === 'low' ? q : 'high';
+    })();
+    const Q = {
+      high:   { dpr: 1.5, aa: true,  shadow: 2048, scales: 2048 },
+      medium: { dpr: 1.2, aa: true,  shadow: 1024, scales: 1024 },
+      low:    { dpr: 1.0, aa: false, shadow: 512,  scales: 1024 },
+    }[QUALITY];
     const loadingOverlay = document.getElementById('loading-overlay');
     const loaderFill = document.getElementById('loader-fill');
 
@@ -440,18 +453,23 @@
     // =========================================================================
     function heightToNormalTexture(heightCanvas, strength = 2.6, repeatX = 1, repeatY = 1) {
       const w = heightCanvas.width, h = heightCanvas.height;
-      const src = heightCanvas.getContext('2d').getImageData(0, 0, w, h).data;
+      const src = heightCanvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data;
       const out = document.createElement('canvas');
       out.width = w; out.height = h;
       const ctx = out.getContext('2d');
       const img = ctx.createImageData(w, h);
       const dst = img.data;
-      const at = (x, y) => src[((((y % h) + h) % h) * w + (((x % w) + w) % w)) * 4] / 255;
+      // Same Sobel filter as before, but heights are read once into a float
+      // array and edges wrap per row/column, not per sample (about 5x faster).
+      const H = new Float32Array(w * h);
+      for (let i = 0; i < w * h; i++) H[i] = src[i * 4] / 255;
 
       for (let y = 0; y < h; y++) {
+        const r0 = ((y - 1 + h) % h) * w, r1 = y * w, r2 = ((y + 1) % h) * w;
         for (let x = 0; x < w; x++) {
-          const dx = (at(x+1,y-1) + 2*at(x+1,y) + at(x+1,y+1)) - (at(x-1,y-1) + 2*at(x-1,y) + at(x-1,y+1));
-          const dy = (at(x-1,y+1) + 2*at(x,y+1) + at(x+1,y+1)) - (at(x-1,y-1) + 2*at(x,y-1) + at(x+1,y-1));
+          const xl = (x - 1 + w) % w, xr = (x + 1) % w;
+          const dx = (H[r0+xr] + 2*H[r1+xr] + H[r2+xr]) - (H[r0+xl] + 2*H[r1+xl] + H[r2+xl]);
+          const dy = (H[r2+xl] + 2*H[r2+x] + H[r2+xr]) - (H[r0+xl] + 2*H[r0+x] + H[r0+xr]);
           let nx = -dx * strength, ny = -dy * strength, nz = 1.0;
           const inv = 1 / Math.hypot(nx, ny, nz);
           const idx = (y * w + x) * 4;
@@ -598,7 +616,7 @@
      * 2048x2048 Procedural Overlapping Keeled Emerald Viper Scales & Ventral Belly Scutes
      */
     function createSerpentScaleTextures() {
-      const s = 2048;
+      const s = Q.scales;
       const col = document.createElement('canvas');
       const hgt = document.createElement('canvas');
       const rgh = document.createElement('canvas');
@@ -824,17 +842,17 @@
     // =========================================================================
     const renderer = new THREE.WebGLRenderer({
       canvas,
-      antialias: true,
+      antialias: Q.aa,
       alpha: true,
       powerPreference: 'high-performance'
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, Q.dpr));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.18;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = QUALITY === 'low' ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
 
     const scene = new THREE.Scene();
     scene.fog = new THREE.FogExp2(0x040807, 0.036);
@@ -886,7 +904,7 @@
     const keyLight = new THREE.DirectionalLight(0xfff1dc, 2.65);
     keyLight.position.set(3.4, 5.2, 3.8);
     keyLight.castShadow = true;
-    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.mapSize.set(Q.shadow, Q.shadow);
     keyLight.shadow.camera.near = 0.5;
     keyLight.shadow.camera.far = 16;
     keyLight.shadow.camera.left = -2.8;
@@ -4140,7 +4158,7 @@
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, Q.dpr));
     });
 
     // =========================================================================
