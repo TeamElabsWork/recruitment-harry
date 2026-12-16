@@ -19,8 +19,23 @@ function detectWebGL(): { ok: boolean; renderer: string; maxTex: number } {
 }
 
 /**
+ * Laptop/desktop GPUs that share memory with the CPU (Intel UHD/Iris/Arc iGPU,
+ * AMD Radeon "Graphics"/Vega/7x0M APUs, e.g. the Ryzen 7 8840HS's Radeon 780M).
+ * They run the chamber at roughly half the frame rate of a discrete GPU, so
+ * they start one tier lower.
+ */
+const INTEGRATED_GPU =
+  /intel.*(uhd|hd graphics|iris|arc\(tm\) graphics)|intel\(r\) graphics|radeon\(tm\) graphics|radeon graphics|radeon vega|vega \d+ graphics|radeon \d{3}m\b/i;
+/** Phone and tablet GPUs that struggle with the full scene even at reduced resolution. */
+const WEAK_MOBILE_GPU = /mali-(t|g[0-5]\d\b|g6[0-8]\b)|adreno \(tm\) ([1-5]\d\d|6[0-3]\d)|powervr|videocore/i;
+
+/**
  * Heuristic starting tier. The PerformanceManager refines it at runtime from
  * measured frame times, so this only needs to be a sensible first guess.
+ *
+ * - discrete desktop GPU: high
+ * - integrated laptop GPU (most college laptops) or a recent phone: medium
+ * - older/weak phone GPU, <= 4 cores on a phone, little memory, software GL: low
  */
 export function detectDevice(): DeviceProfile {
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -32,10 +47,23 @@ export function detectDevice(): DeviceProfile {
   const memory = nav.deviceMemory ?? 8;
   const cores = navigator.hardwareConcurrency ?? 8;
   const softwareGL = /swiftshader|llvmpipe|software|basic render/i.test(renderer);
+  const integrated = INTEGRATED_GPU.test(renderer);
+  const weakMobileGpu = WEAK_MOBILE_GPU.test(renderer);
 
   let tier: QualityTier = "high";
-  if (mobile || memory <= 4 || cores <= 4 || maxTex < 8192) tier = "medium";
-  if (softwareGL || memory <= 2 || (mobile && cores <= 4)) tier = "low";
+  if (mobile || integrated || memory <= 4 || cores <= 4 || maxTex < 8192) tier = "medium";
+  if (softwareGL || memory <= 2 || (mobile && (cores <= 4 || memory <= 3 || weakMobileGpu))) tier = "low";
 
   return { webgl: ok, tier, reducedMotion, touch, mobile };
 }
+
+/**
+ * Device-pixel-ratio range for each tier, shared by every WebGL canvas.
+ * Phones report DPR 2-3 and laptops 1.25-1.5; rendering at full DPR on those
+ * screens costs 2-9x the pixels for little visible gain under bloom and grain.
+ */
+export const DPR_RANGE: Record<QualityTier, [number, number]> = {
+  high: [1, 1.75],
+  medium: [0.75, 1.25],
+  low: [0.6, 1],
+};

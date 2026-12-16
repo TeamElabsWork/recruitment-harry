@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -36,9 +36,19 @@ export function SerpentVault() {
   const hudRef = useRef<HTMLParagraphElement>(null);
   const progressRef = useRef(-1);
   const liteMode = useExperience((s) => s.liteMode);
+  // Phones show the still: the live vault is a second three.js runtime (from a CDN)
+  // with its own WebGL context, and building it froze a mid-range phone for ~8 s.
+  // `?quality=high` still forces the live scene for testing.
+  const phone = useExperience((s) => s.device.mobile && s.device.tier !== "high");
   const [loaded, setLoaded] = useState(false);
   // Built up front, behind the preloader, so arriving here never stalls the page.
-  const mounted = webgl === true && !liteMode;
+  const mounted = webgl === true && !liteMode && !phone;
+  // The scene scales its resolution, shadows and textures to the starting tier.
+  // Read once: a later automatic downgrade must not reload the iframe.
+  const sceneSrc = useMemo(
+    () => (mounted ? `${SCENE_URL}?q=${useExperience.getState().device.tier}` : SCENE_URL),
+    [mounted],
+  );
   const visibleRef = useRef(false);
   const readyRef = useRef(false);
 
@@ -214,7 +224,7 @@ export function SerpentVault() {
           (
             <iframe
               ref={frameRef}
-              src={SCENE_URL}
+              src={sceneSrc}
               title="The Serpent's Vault: a 3D sculpture of a serpent coiled around a skull. Scrolling circles the camera around it."
               onLoad={onFrameLoad}
               className={`absolute inset-0 h-full w-full border-0 transition-opacity duration-1000 ${loaded ? "opacity-100" : "opacity-0"}`}

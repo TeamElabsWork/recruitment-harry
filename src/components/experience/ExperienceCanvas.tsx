@@ -7,6 +7,7 @@ import { ChamberAssets } from "@/components/chamber/ChamberAssets";
 import { ChamberScene } from "@/components/chamber/ChamberScene";
 import { CAMERA_START } from "@/components/chamber/layout";
 import { useExperience } from "@/stores/experience";
+import { DPR_RANGE } from "@/lib/device";
 import { useLoading, LOADING_TASKS } from "@/stores/loading";
 import { SceneLighting } from "./SceneLighting";
 import { CameraController } from "./CameraController";
@@ -40,7 +41,7 @@ export default function ExperienceCanvas({ active, onContextLost }: { active: bo
       // browser restores the scroll position), or the preloader waits forever.
       frameloop={compiled && (active || !settled) ? "always" : "never"}
       shadows={tier === "low" ? false : "percentage"}
-      dpr={tier === "high" ? [1, 1.75] : tier === "medium" ? [0.85, 1.4] : [0.7, 1]}
+      dpr={DPR_RANGE[tier]}
       gl={{ antialias: false, powerPreference: "high-performance", stencil: false, alpha: false }}
       camera={{ fov: 42, near: 0.1, far: 140, position: [...CAMERA_START.position] }}
       onCreated={({ gl, scene }) => {

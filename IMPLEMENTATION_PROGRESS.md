@@ -1,6 +1,6 @@
 # Implementation progress
 
-Last updated: 11 December 2026.
+Last updated: 14 December 2026.
 
 ## Status by phase
 
@@ -189,3 +189,24 @@ Not yet re-measured at 4× CPU throttle on a quiet machine.
   - The diary starts writing only once the cover is open: `WhisperingDiary` takes `held`, `cover` and `leftNote`.
   - The mission line from `LEGACY.mission` is written on the left page, on desktop only.
   - Legacy is now its opening plus the account of the society.
+
+## Round: tuning for integrated laptop GPUs and phones
+
+Measured on an AMD Ryzen 7 8840HS laptop with **Radeon 780M integrated graphics** (1280×800 at 1.5×), production build, headless Chrome on the real GPU. The "phone" profile is 390×844 at 3×, touch, with the CPU throttled 4×. It runs on the same laptop GPU, so it approximates a mid-range phone; it is not a real-device measurement. The phone numbers vary by ±5 s between runs.
+
+| | Before | After |
+| --- | --- | --- |
+| Laptop: preloader | 15.9 s | 13.7 s |
+| Laptop: chamber / houses | 30 / 43 fps | 51 / 46 fps |
+| Laptop: whole-page scroll | 45 fps, 103 janky frames | 52 fps, 37 janky frames |
+| Phone: preloader | 46.8 s | 28.5 s |
+| Phone: worst main-thread freeze | 8.1 s | 2.5 s |
+| Phone: whole-page scroll | 11 fps | 19 fps |
+
+Changes:
+- **Tiers** (`src/lib/device.ts`): integrated laptop GPUs (Intel UHD/Iris/Arc, AMD Radeon Graphics/Vega/7x0M) start on medium instead of high. Weak phone GPUs (older Mali/Adreno, PowerVR) start on low. All canvases share one `DPR_RANGE`; medium is capped at 1.25×.
+- **Serpent's Vault**: the scene reads `?q=` and lowers its pixel ratio, shadow map and scale texture below high. The normal-map pass is about 5× faster, with the same output. Phones show `vault-poster.webp`, because the live scene is a second three.js runtime from a CDN with its own WebGL context. `?quality=high` still loads it.
+- **Film grain**: the `mix-blend-mode: overlay` grain is dropped on medium and low (exposed as `html[data-quality]`). It is barely visible on the dark sections and was recomposited every frame over WebGL.
+- **Fable**: the scroll timeline is built in chapter-sized steps, one per task, when the section is within three screens. Its ~200 tweens each force a style/layout pass, and built in one go they were the multi-second freeze.
+
+Still open: the remaining phone load is mostly building and compiling the 3D chamber. Not yet tested on real phones.
