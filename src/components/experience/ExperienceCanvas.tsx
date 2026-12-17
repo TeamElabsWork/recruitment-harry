@@ -7,7 +7,7 @@ import { ChamberAssets } from "@/components/chamber/ChamberAssets";
 import { ChamberScene } from "@/components/chamber/ChamberScene";
 import { CAMERA_START } from "@/components/chamber/layout";
 import { useExperience } from "@/stores/experience";
-import { DPR_RANGE } from "@/lib/device";
+import { dprRange } from "@/lib/device";
 import { useLoading, LOADING_TASKS } from "@/stores/loading";
 import { SceneLighting } from "./SceneLighting";
 import { CameraController } from "./CameraController";
@@ -21,6 +21,7 @@ import { PerformanceManager } from "./PerformanceManager";
  */
 export default function ExperienceCanvas({ active, onContextLost }: { active: boolean; onContextLost?: () => void }) {
   const tier = useExperience((s) => s.device.tier);
+  const phone = useExperience((s) => s.device.mobile);
   const report = useLoading((s) => s.report);
   const entered = useExperience((s) => s.entered);
   // >= 0.9: shaders compiled, start rendering; 1: first frames rendered.
@@ -41,7 +42,7 @@ export default function ExperienceCanvas({ active, onContextLost }: { active: bo
       // browser restores the scroll position), or the preloader waits forever.
       frameloop={compiled && (active || !settled) ? "always" : "never"}
       shadows={tier === "low" ? false : "percentage"}
-      dpr={DPR_RANGE[tier]}
+      dpr={dprRange(tier, phone)}
       gl={{ antialias: false, powerPreference: "high-performance", stencil: false, alpha: false }}
       camera={{ fov: 42, near: 0.1, far: 140, position: [...CAMERA_START.position] }}
       onCreated={({ gl, scene }) => {
@@ -59,7 +60,7 @@ export default function ExperienceCanvas({ active, onContextLost }: { active: bo
         <SceneLighting tier={tier} />
         <ChamberScene />
         <CameraController />
-        <PostProcessing tier={tier} />
+        <PostProcessing tier={tier} grain={!phone} />
       </ChamberAssets>
       {/* measure only once the scene is compiled and on screen, so startup work can't trigger a false downgrade */}
       {entered && settled && <PerformanceManager />}

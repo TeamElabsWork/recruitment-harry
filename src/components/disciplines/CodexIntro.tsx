@@ -127,7 +127,7 @@ export function CodexIntro({ onOpen }: { onOpen: (id: string) => void }) {
   );
 
   return (
-    <div ref={root} data-codex-intro className={`${PAUSE_ROOT} relative motion-safe:h-[230vh] motion-safe:md:h-[320vh]`}>
+    <div ref={root} data-codex-intro className={`${PAUSE_ROOT} relative motion-safe:h-[150vh] motion-safe:md:h-[320vh]`}>
       <div className="relative h-[100svh] min-h-[620px] overflow-hidden motion-safe:sticky motion-safe:top-0">
         {/* The great rune circle behind this stage is shared with the Sorting Ceremony (see CeremonyStage). */}
 

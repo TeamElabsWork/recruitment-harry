@@ -210,3 +210,12 @@ Changes:
 - **Fable**: the scroll timeline is built in chapter-sized steps, one per task, when the section is within three screens. Its ~200 tweens each force a style/layout pass, and built in one go they were the multi-second freeze.
 
 Still open: the remaining phone load is mostly building and compiling the 3D chamber. Not yet tested on real phones.
+
+## Round: shorter phone scroll, fitted vault still, sharper phone chamber
+
+- **Shorter phone scroll:** the pinned sections' lengths now live in one table, `TRACK` in `src/config/site.ts`. On phones: chamber 300 → 210 svh, vault 180 → 150, fable 540 → 330, map 460 → 300, duel 300 → 190. The codex intro goes from 230 → 150; on phones it plays once and was holding about 1.3 screens of dead scroll. Desktop lengths are unchanged. The phone page is now 26 screens long instead of about 34.
+- **Quicker scrub catch-up on phones:** chamber 1.1 → 0.45 s and map 0.8 → 0.45 s. With native touch scrolling, the long catch-up read as lag.
+- **Vault on phones:** the poster is no longer cover-cropped, which filled the screen with the skull. It shows the whole skull and coil at about screen width, fades its top and bottom edges into the dark, and drifts slightly closer with scroll (transform only). The rings and focus brackets are centred on it.
+- **Sharper chamber on phones:** phones have their own device-pixel-ratio range (`dprRange()` in `src/lib/device.ts`): low 0.85–1.1, previously 0.6–1. The film grain is off on phones. If weak phones stutter in the chamber, lower that floor first.
+- **Apply Now (phones and tablets):** the button is slightly larger, with a brighter border and a gold halo that breathes through an opacity-only animation.
+- Checked with `tsc`, `eslint` and `next build`, plus headless screenshots at 390×844, 3×. Not yet tested on a real phone.

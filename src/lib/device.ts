@@ -67,3 +67,19 @@ export const DPR_RANGE: Record<QualityTier, [number, number]> = {
   medium: [0.75, 1.25],
   low: [0.6, 1],
 };
+
+/**
+ * Phones get a higher floor. Their screens are 2.5-3x, so the low range above
+ * drew the chamber at a third of the screen's resolution or less and it looked
+ * smeared. The floor costs a weak phone some frame rate; it is the knob to
+ * turn if the chamber stutters on real low-end devices.
+ */
+const PHONE_DPR_RANGE: Record<QualityTier, [number, number]> = {
+  high: [1, 1.6],
+  medium: [0.9, 1.35],
+  low: [0.85, 1.1],
+};
+
+export function dprRange(tier: QualityTier, phone: boolean): [number, number] {
+  return (phone ? PHONE_DPR_RANGE : DPR_RANGE)[tier];
+}
