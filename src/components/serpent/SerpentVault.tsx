@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { SECTION_IDS } from "@/config/site";
+import { SECTION_IDS, TRACK } from "@/config/site";
 import { useExperience } from "@/stores/experience";
 import { getLenis } from "@/lib/scroll";
 import { useLoading } from "@/stores/loading";
@@ -40,6 +40,7 @@ export function SerpentVault() {
   // with its own WebGL context, and building it froze a mid-range phone for ~8 s.
   // `?quality=high` still forces the live scene for testing.
   const phone = useExperience((s) => s.device.mobile && s.device.tier !== "high");
+  const mobile = useExperience((s) => s.device.mobile);
   const [loaded, setLoaded] = useState(false);
   // Built up front, behind the preloader, so arriving here never stalls the page.
   const mounted = webgl === true && !liteMode && !phone;
@@ -161,6 +162,8 @@ export function SerpentVault() {
       // Progress rail and the opening scroll cue.
       tl.fromTo(q("[data-rail-fill]"), { scaleY: 0 }, { scaleY: 1, duration: D }, 0);
       tl.to(q("[data-cue]"), { opacity: 0, y: 20, duration: 4 }, 3);
+      // Phones: the still drifts slowly closer (one image layer, transform only).
+      tl.fromTo(q("[data-poster]"), { scale: 1 }, { scale: 1.14, duration: D }, 0);
       tl.set({}, {}, D);
 
       ScrollTrigger.create({
@@ -181,7 +184,7 @@ export function SerpentVault() {
     }, stage);
     return () => ctx.revert();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reducedMotion]);
+  }, [reducedMotion, mobile]);
 
   const ring = (r: number, ticks: number, dash?: string) => (
     <g>
@@ -210,14 +213,27 @@ export function SerpentVault() {
       ref={sectionRef}
       id={SECTION_IDS.vault}
       aria-labelledby="vault-title"
-      className={`relative bg-[#030507] ${reducedMotion ? "h-[100svh]" : "h-[180vh]"}`}
+      className="relative bg-[#030507]"
+      style={{ height: reducedMotion ? "100svh" : mobile ? TRACK.vault.phone : TRACK.vault.desktop }}
     >
       <h2 id="vault-title" className="sr-only">
         The Serpent&apos;s Vault
       </h2>
 
       <div ref={stageRef} className="sticky top-0 h-[100svh] min-h-[560px] overflow-hidden">
-        {!mounted ? (
+        {!mounted && mobile ? (
+          // Phones: the whole sculpture (skull and coil) at screen width, its edges fading
+          // into the dark, instead of a cover crop that fills the screen with the skull.
+          <>
+            <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_75%_45%_at_50%_42%,rgba(28,74,56,0.38),transparent_75%)]" />
+            <div
+              data-poster
+              className="absolute left-1/2 top-[42%] aspect-[16/9] w-[172vw] -translate-x-1/2 -translate-y-1/2 [mask-image:linear-gradient(to_bottom,transparent,#000_16%,#000_78%,transparent)]"
+            >
+              <Image src="/images/scenes/vault-poster.webp" alt="" fill sizes="172vw" className="object-cover" />
+            </div>
+          </>
+        ) : !mounted ? (
           // Lightweight mode or no WebGL: a still of the scene instead of the live 3D.
           <Image src="/images/scenes/vault-poster.webp" alt="" fill sizes="100vw" className="object-cover" />
         ) : (
@@ -253,7 +269,7 @@ export function SerpentVault() {
             </div>
 
             {/* Rune rings around the sculpture */}
-            <div data-rings className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 opacity-0">
+            <div data-rings className={`absolute left-1/2 ${mobile ? "top-[42%]" : "top-1/2"} -translate-x-1/2 -translate-y-1/2 opacity-0`}>
               <svg viewBox="-200 -200 400 400" className="h-[min(92vh,92vw)] w-[min(92vh,92vw)] text-gold/45">
                 <g data-ring-a>{ring(188, 72)}</g>
                 <g data-ring-b className="text-emerald-glow/50">
@@ -263,7 +279,7 @@ export function SerpentVault() {
             </div>
 
             {/* Focus brackets */}
-            <div data-brackets className="absolute left-1/2 top-1/2 h-[46vh] w-[46vh] -translate-x-1/2 -translate-y-1/2 opacity-0">
+            <div data-brackets className={`absolute left-1/2 ${mobile ? "top-[42%]" : "top-1/2"} h-[min(46vh,78vw)] w-[min(46vh,78vw)] -translate-x-1/2 -translate-y-1/2 opacity-0`}>
               {[
                 "left-0 top-0 border-l border-t",
                 "right-0 top-0 border-r border-t",

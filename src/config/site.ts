@@ -52,6 +52,20 @@ export const SECTION_IDS = {
   recruitment: "recruitment",
 } as const;
 
+/**
+ * Scroll length of each pinned, scroll-scrubbed section (the section's full
+ * height; the stage stays pinned for this minus one screen). Phones scroll by
+ * flicking with native momentum, so their tracks are much shorter: one swipe
+ * moves the story on by a whole beat instead of a sliver of one. Tune here.
+ */
+export const TRACK = {
+  chamber: { desktop: "360vh", phone: "210svh" },
+  vault: { desktop: "180vh", phone: "150svh" },
+  fable: { desktop: "540vh", phone: "330svh" },
+  map: { desktop: "560vh", phone: "300svh" },
+  duel: { desktop: "300vh", phone: "190svh" },
+} as const;
+
 export interface Placeholder<T> {
   value: T;
   placeholder: boolean;

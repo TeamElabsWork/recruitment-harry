@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { SECTION_IDS } from "@/config/site";
+import { SECTION_IDS, TRACK } from "@/config/site";
 import { useExperience } from "@/stores/experience";
 import styles from "./fable.module.css";
 import { Curtains, FableScenery, WALKERS } from "./FableStage";
@@ -300,7 +300,7 @@ export function ThreeRelicsFable() {
   }
 
   return (
-    <section ref={sectionRef} id={SECTION_IDS.fable} aria-labelledby="fable-title" className="relative h-[540vh] bg-obsidian">
+    <section ref={sectionRef} id={SECTION_IDS.fable} aria-labelledby="fable-title" className="relative bg-obsidian" style={{ height: mobile ? TRACK.fable.phone : TRACK.fable.desktop }}>
       <h2 id="fable-title" className="sr-only">
         {FABLE_TITLE}
       </h2>

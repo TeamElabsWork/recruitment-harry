@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { SECTION_IDS } from "@/config/site";
+import { SECTION_IDS, TRACK } from "@/config/site";
 import { useExperience } from "@/stores/experience";
 import { useLoading } from "@/stores/loading";
 import { BEATS, DUEL_TASK, duelState, SPELL } from "./duelState";
@@ -234,7 +234,8 @@ export function WandDuel() {
       ref={sectionRef}
       id={SECTION_IDS.duel}
       aria-labelledby="duel-title"
-      className={`relative bg-[#020303] ${still ? "h-[100svh] min-h-[560px]" : "h-[300vh]"}`}
+      className={`relative bg-[#020303] ${still ? "h-[100svh] min-h-[560px]" : ""}`}
+      style={still ? undefined : { height: mobile ? TRACK.duel.phone : TRACK.duel.desktop }}
     >
       <h2 id="duel-title" className="sr-only">
         The Duel

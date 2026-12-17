@@ -102,7 +102,8 @@ export function Navigation() {
             <div className="hidden sm:block">
               <SoundToggle />
             </div>
-            <a href={`#${SECTION_IDS.recruitment}`} onClick={(e) => go(e, `#${SECTION_IDS.recruitment}`)} className={`btn-arcane whitespace-nowrap ${menuOpen ? "max-lg:invisible" : ""} !px-3 !py-1.5 !text-[0.55rem] sm:!px-4 sm:!py-2 sm:!text-[0.6rem]`} data-cursor="glow">
+            <a href={`#${SECTION_IDS.recruitment}`} onClick={(e) => go(e, `#${SECTION_IDS.recruitment}`)} className={`btn-arcane nav-apply whitespace-nowrap ${menuOpen ? "max-lg:invisible" : ""} !px-3.5 !py-2 !text-[0.6rem] sm:!px-4 sm:!py-2 sm:!text-[0.6rem]`} data-cursor="glow">
+              <span aria-hidden className="nav-apply-glow" />
               Apply Now
             </a>
             <button

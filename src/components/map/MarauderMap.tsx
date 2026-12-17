@@ -6,7 +6,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { HOUSE_BY_ID, type HouseId } from "@/config/houses";
-import { SECTION_IDS } from "@/config/site";
+import { SECTION_IDS, TRACK } from "@/config/site";
 import { useExperience } from "@/stores/experience";
 import { scrollToTarget } from "@/lib/scroll";
 import { sfx } from "@/lib/audio";
@@ -405,7 +405,7 @@ export function MarauderMap() {
         trigger: track.current,
         start: "top top",
         end: "bottom bottom",
-        scrub: 0.8,
+        scrub: mobile ? 0.45 : 0.8,
         animation: tl,
         onUpdate: (self) => {
           const p = self.progress;
@@ -441,7 +441,7 @@ export function MarauderMap() {
       id={SECTION_IDS.map}
       aria-labelledby="map-title"
       className="relative"
-      style={{ height: reduced ? "auto" : mobile ? "460svh" : "560vh" }}
+      style={{ height: reduced ? "auto" : mobile ? TRACK.map.phone : TRACK.map.desktop }}
     >
       <style>{MAP_CSS}</style>
       <div ref={stage} className={`${reduced ? "relative h-[100svh] min-h-[620px]" : "sticky top-0 h-[100svh]"} w-full overflow-hidden bg-obsidian`}>

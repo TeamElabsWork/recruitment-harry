@@ -8,7 +8,7 @@ import { useGSAP } from "@gsap/react";
 import { useExperience } from "@/stores/experience";
 import { useLoading, LOADING_TASKS } from "@/stores/loading";
 import { sfx } from "@/lib/audio";
-import { SECTION_IDS } from "@/config/site";
+import { SECTION_IDS, TRACK } from "@/config/site";
 import { hero, HERO_PHASE_BOUNDS } from "./heroState";
 import { buildHeroTimeline } from "./HeroTimeline";
 import { HeroOverlay, type HeroOverlayHandle } from "./HeroOverlay";
@@ -42,7 +42,7 @@ export function HeroSection() {
 
   const useWebGL = device.webgl === true && !liteMode && !contextLost;
   const simplified = device.reducedMotion;
-  const trackHeight = simplified ? "100svh" : device.mobile ? "300svh" : "360vh";
+  const trackHeight = simplified ? "100svh" : device.mobile ? TRACK.chamber.phone : TRACK.chamber.desktop;
 
   // Development aid: inspect and drive the choreography from the console.
   useEffect(() => {
@@ -117,7 +117,8 @@ export function HeroSection() {
         trigger: track.current,
         start: "top top",
         end: "bottom bottom",
-        scrub: 1.1,
+        // Phones scroll natively with momentum; a long catch-up there feels like lag.
+        scrub: device.mobile ? 0.45 : 1.1,
         animation: tl,
         onUpdate: (self) => {
           const p = self.progress;
@@ -137,7 +138,7 @@ export function HeroSection() {
         tlRef.current = null;
       };
     },
-    { dependencies: [simplified, setHeroPhase], revertOnUpdate: true },
+    { dependencies: [simplified, setHeroPhase, device.mobile], revertOnUpdate: true },
   );
 
   return (
