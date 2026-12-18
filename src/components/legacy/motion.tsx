@@ -30,7 +30,7 @@ export function SplitChars({ text, className = "", charClassName = "" }: { text:
         {words.map((w, wi) => (
           <span key={wi} className="inline-block whitespace-nowrap">
             {Array.from(w).map((c, ci) => (
-              <span key={ci} data-char className={`inline-block will-change-transform ${charClassName}`}>
+              <span key={ci} data-char className={`inline-block ${charClassName}`}>
                 {c}
               </span>
             ))}

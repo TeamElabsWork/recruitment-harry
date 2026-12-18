@@ -13,13 +13,13 @@ const trimmed = (min: number, max: number, msg: string) =>
     .string({ error: msg })
     .trim()
     .min(min, { error: msg })
-    .max(max, { error: `Please keep this under ${max} characters.` });
+    .max(max, { error: `Please keep this to ${max} characters or fewer.` });
 
 const optionalText = (max: number) =>
   z
     .string()
     .trim()
-    .max(max, { error: `Please keep this under ${max} characters.` })
+    .max(max, { error: `Please keep this to ${max} characters or fewer.` })
     .optional()
     .or(z.literal(""));
 
@@ -47,7 +47,7 @@ export const houseSchema = z.object({
   subdomains: z
     .array(z.string())
     .min(1, { error: "Pick at least one discipline within your house." })
-    .max(4)
+    .max(4, { error: "Choose up to four disciplines." })
     .refine((ids) => ids.every((id) => subdomainIds.has(id)), { error: "Unknown discipline selected." }),
 });
 

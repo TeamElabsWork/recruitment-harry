@@ -35,7 +35,7 @@ export function Footer() {
           <a href={`mailto:${SITE.contactEmail.value}`} className="ink-link t-ui text-sm text-parchment/70 hover:text-ivory">
             {SITE.contactEmail.value}
           </a>
-          {SITE.contactEmail.placeholder && <p className="t-ui mt-2 text-[0.7rem] text-crimson/90">Placeholder address: set the real one in src/config/site.ts</p>}
+          {SITE.contactEmail.placeholder && <p className="t-ui mt-2 text-[0.7rem] text-gold-bright">Placeholder address: set the real one in src/config/site.ts</p>}
           {socials.length > 0 && (
             <ul className="mt-6 flex gap-6">
               {socials.map((s) => (
@@ -50,8 +50,8 @@ export function Footer() {
         </div>
       </div>
       <div className="relative mx-auto mt-16 flex max-w-[1400px] flex-col justify-between gap-3 border-t border-gold/10 pt-6 sm:flex-row">
-        <p className="t-ui text-xs text-parchment/40">E Labs, a student-led technical society.</p>
-        <p className="t-ui text-xs text-parchment/40">Original artwork, crests and sound. Inspired by, not affiliated with, any film or franchise.</p>
+        <p className="t-ui text-xs text-parchment/60">E Labs, a student-led technical society.</p>
+        <p className="t-ui text-xs text-parchment/60">Original artwork, crests and sound. Inspired by, not affiliated with, any film or franchise.</p>
       </div>
     </footer>
   );

@@ -232,8 +232,9 @@ export function MarauderMap() {
       c.setAttribute("cx", state.x.toFixed(1));
       c.setAttribute("cy", state.y.toFixed(1));
       c.setAttribute("r", state.r.toFixed(1));
-      g.style.left = `${(state.x / MAP_W) * 100}%`;
-      g.style.top = `${(state.y / MAP_H) * 100}%`;
+      // Move the glow with transform (compositor only), not left/top (layout).
+      const box = g.offsetParent as HTMLElement | null;
+      if (box) g.style.transform = `translate(${((state.x / MAP_W) * box.offsetWidth).toFixed(1)}px, ${((state.y / MAP_H) * box.offsetHeight).toFixed(1)}px)`;
       g.style.opacity = String(Math.min(1, state.r / 150));
     };
     let hide: gsap.core.Tween | null = null;
@@ -535,7 +536,7 @@ export function MarauderMap() {
             <div
               ref={glow}
               aria-hidden
-              className="pointer-events-none absolute aspect-square w-[22%] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-0"
+              className="pointer-events-none absolute left-0 top-0 aspect-square w-[22%] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-0"
               style={{ background: "radial-gradient(circle, rgba(255,240,205,0.45), rgba(255,226,170,0.1) 45%, transparent 70%)" }}
             />
           </div>

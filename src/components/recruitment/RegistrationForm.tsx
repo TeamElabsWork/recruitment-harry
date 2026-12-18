@@ -16,7 +16,7 @@ import {
   type Application,
   type ApplicationInput,
 } from "@/lib/validation/application";
-import { CharCount, DiaryField, InkError, fieldAria } from "./DiaryField";
+import { CharCount, DiaryField, InkError, fid, fieldAria } from "./DiaryField";
 
 export interface Receipt {
   reference: string;
@@ -50,7 +50,9 @@ export function RegistrationForm({ onSubmitted, active }: { onSubmitted: (r: Rec
   const [step, setStep] = useState(0);
   const [shown, setShown] = useState(0);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
-  const turning = useRef(false);
+  const turnTl = useRef<gsap.core.Timeline | null>(null);
+  // Where focus goes once a new page is shown: its heading, or a field with an error.
+  const pendingFocus = useRef<string | null>(null);
   const rootRef = useRef<HTMLFormElement>(null);
   const leftRef = useRef<HTMLDivElement>(null);
   const rightRef = useRef<HTMLDivElement>(null);
@@ -127,7 +129,11 @@ export function RegistrationForm({ onSubmitted, active }: { onSubmitted: (r: Rec
 
   const goTo = useCallback(
     (to: number) => {
-      if (to === step || turning.current) return;
+      if (to === step) return;
+      // A click during a page turn finishes that turn at once instead of being dropped.
+      turnTl.current?.progress(1).kill();
+      turnTl.current = null;
+      if (!pendingFocus.current) pendingFocus.current = "heading";
       setStatus((s) => (s.kind === "error" ? { kind: "idle" } : s));
       const forward = to > step;
       setStep(to);
@@ -138,13 +144,13 @@ export function RegistrationForm({ onSubmitted, active }: { onSubmitted: (r: Rec
         setShown(to);
         return;
       }
-      turning.current = true;
       const pages = [leftRef.current, rightRef.current].filter(Boolean);
       const tl = gsap.timeline({
         onComplete: () => {
-          turning.current = false;
+          if (turnTl.current === tl) turnTl.current = null;
         },
       });
+      turnTl.current = tl;
       tl.to(pages.map((p) => p!.querySelectorAll("[data-ink]")), { opacity: 0, duration: 0.22, ease: "power1.in", stagger: 0.015 });
       if (desktop) {
         gsap.set(leaf, {
@@ -187,6 +193,27 @@ export function RegistrationForm({ onSubmitted, active }: { onSubmitted: (r: Rec
     };
   }, [shown, active, reducedMotion]);
 
+  // Move focus onto the new page, so keyboard and screen reader users aren't
+  // dropped to <body> when the button they pressed disappears.
+  useEffect(() => {
+    const target = pendingFocus.current;
+    if (!target) return;
+    pendingFocus.current = null;
+    const id = window.setTimeout(
+      () => {
+        const root = rootRef.current;
+        if (!root) return;
+        const el =
+          target === "heading"
+            ? Array.from(root.querySelectorAll<HTMLElement>("[data-step-heading]")).find((h) => h.offsetParent)
+            : document.getElementById(target) ?? root.querySelector<HTMLElement>(`[name="${target}"]`);
+        el?.focus({ preventScroll: true });
+      },
+      reducedMotion ? 0 : 500,
+    );
+    return () => window.clearTimeout(id);
+  }, [shown, reducedMotion]);
+
   async function next() {
     const fields = [...STEP_FIELDS[step]] as FieldPath<ApplicationInput>[];
     const ok = await trigger(fields, { shouldFocus: true });
@@ -225,7 +252,11 @@ export function RegistrationForm({ onSubmitted, active }: { onSubmitted: (r: Rec
           setError(field as FieldPath<ApplicationInput>, { type: "server", message });
           firstStep = Math.min(firstStep, stepOf(field));
         }
-        if (firstStep < 4) goTo(firstStep);
+        if (firstStep < 4) {
+          const firstField = Object.keys(body.fields).find((f) => stepOf(f) === firstStep);
+          if (firstField && firstStep !== step) pendingFocus.current = fid(firstField);
+          goTo(firstStep);
+        }
       }
       setStatus({ kind: "error", message: body.message ?? "The archive could not record your application. Please try again." });
     } catch {
@@ -237,7 +268,10 @@ export function RegistrationForm({ onSubmitted, active }: { onSubmitted: (r: Rec
     const first = Object.keys(errs)[0];
     if (first) {
       const s = stepOf(first);
-      if (s !== step) goTo(s);
+      if (s !== step) {
+        pendingFocus.current = fid(first);
+        goTo(s);
+      }
     }
     sfx("click");
   }
@@ -270,7 +304,7 @@ export function RegistrationForm({ onSubmitted, active }: { onSubmitted: (r: Rec
           <p data-ink className="font-[family-name:var(--font-display)] text-5xl text-gold-deep">
             {meta.numeral}
           </p>
-          <h3 data-ink className="t-editorial mt-4 text-[2.4rem] font-medium leading-[1.05] text-ink">
+          <h3 data-ink data-step-heading tabIndex={-1} className="t-editorial mt-4 focus:outline-none text-[2.4rem] font-medium leading-[1.05] text-ink">
             {meta.title}
           </h3>
           <p data-ink className="t-narrative mt-5 max-w-[30ch] text-[1.05rem] text-ink/75">
@@ -283,7 +317,7 @@ export function RegistrationForm({ onSubmitted, active }: { onSubmitted: (r: Rec
           )}
         </div>
         <div data-ink className="relative mt-10">
-          <p className={`max-w-[34ch] font-[family-name:var(--font-narrative)] text-[0.88rem] italic leading-relaxed text-ink/62 ${shown === 4 ? "invisible" : ""}`}>
+          <p className={`max-w-[34ch] font-[family-name:var(--font-narrative)] text-[0.88rem] italic leading-relaxed text-ink/72 ${shown === 4 ? "invisible" : ""}`}>
             {RECRUITMENT.privacyNote}
           </p>
           <Quill className="pointer-events-none absolute -bottom-10 -right-10 w-44 rotate-[-18deg] opacity-90 mix-blend-multiply" />
@@ -297,7 +331,7 @@ export function RegistrationForm({ onSubmitted, active }: { onSubmitted: (r: Rec
           <p data-ink className="mt-7 font-[family-name:var(--font-display)] text-3xl text-gold-deep">
             {meta.numeral}
           </p>
-          <h3 data-ink className="t-editorial mt-1 text-[2rem] font-medium leading-tight text-ink">
+          <h3 data-ink data-step-heading tabIndex={-1} className="t-editorial mt-1 focus:outline-none text-[2rem] font-medium leading-tight text-ink">
             {meta.title}
           </h3>
           <p data-ink className="t-narrative mt-2 text-base text-ink/75">
@@ -364,7 +398,7 @@ export function RegistrationForm({ onSubmitted, active }: { onSubmitted: (r: Rec
                   <fieldset data-ink aria-describedby={e("house") ? "apply-house-error" : undefined}>
                     <legend className="diary-label mb-4">House</legend>
                     <div className="grid gap-3 sm:grid-cols-2">
-                      {HOUSES.map((h) => {
+                      {HOUSES.map((h, hi) => {
                         const on = field.value === h.id;
                         return (
                           <label
@@ -379,6 +413,9 @@ export function RegistrationForm({ onSubmitted, active }: { onSubmitted: (r: Rec
                           >
                             <input
                               type="radio"
+                              id={hi === 0 ? fid("house") : undefined}
+                              ref={hi === 0 ? field.ref : undefined}
+                              aria-describedby={e("house") ? "apply-house-error" : undefined}
                               name={field.name}
                               value={h.id}
                               checked={on}
@@ -405,7 +442,7 @@ export function RegistrationForm({ onSubmitted, active }: { onSubmitted: (r: Rec
                         );
                       })}
                     </div>
-                    {e("house") && <InkError id="apply-house-error">{e("house")}</InkError>}
+                    <div role="alert">{e("house") && <InkError id="apply-house-error">{e("house")}</InkError>}</div>
                   </fieldset>
                 )}
               />
@@ -419,16 +456,19 @@ export function RegistrationForm({ onSubmitted, active }: { onSubmitted: (r: Rec
                     return (
                       <fieldset data-ink aria-describedby={e("subdomains") ? "apply-subdomains-error" : "apply-subdomains-hint"}>
                         <legend className="diary-label mb-1">Disciplines within the house</legend>
-                        <p id="apply-subdomains-hint" className="mb-4 font-[family-name:var(--font-narrative)] text-[0.9rem] italic text-ink/62">
-                          Choose one or more. No gatekeeping: each domain looks for curiosity and follow-through.
+                        <p id="apply-subdomains-hint" className="mb-4 font-[family-name:var(--font-narrative)] text-[0.9rem] italic text-ink/72">
+                          Choose up to four. No gatekeeping: each discipline looks for curiosity and follow-through.
                         </p>
                         <div className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
-                          {houseDef.domains.map((d) => {
+                          {houseDef.domains.map((d, di) => {
                             const on = chosen.includes(d.id);
                             return (
                               <label key={d.id} className="flex cursor-pointer items-start gap-3">
                                 <input
                                   type="checkbox"
+                                  id={di === 0 ? fid("subdomains") : undefined}
+                                  ref={di === 0 ? field.ref : undefined}
+                                  aria-invalid={!!e("subdomains") || undefined}
                                   checked={on}
                                   onBlur={field.onBlur}
                                   onChange={() => {
@@ -450,13 +490,13 @@ export function RegistrationForm({ onSubmitted, active }: { onSubmitted: (r: Rec
                                 </span>
                                 <span>
                                   <span className="t-editorial block text-lg font-semibold leading-tight text-ink">{d.label}</span>
-                                  <span className="t-narrative block text-[0.88rem] leading-snug text-ink/62">{d.blurb}</span>
+                                  <span className="t-narrative block text-[0.88rem] leading-snug text-ink/72">{d.blurb}</span>
                                 </span>
                               </label>
                             );
                           })}
                         </div>
-                        {e("subdomains") && <InkError id="apply-subdomains-error">{e("subdomains")}</InkError>}
+                        <div role="alert">{e("subdomains") && <InkError id="apply-subdomains-error">{e("subdomains")}</InkError>}</div>
                         {/* What the chosen domains look for (E-Labs Domain Prerequisites) */}
                         {houseDef.domains
                           .filter((d) => chosen.includes(d.id))
@@ -533,7 +573,7 @@ export function RegistrationForm({ onSubmitted, active }: { onSubmitted: (r: Rec
                 </span>
               </label>
               {e("consent") && <InkError id="apply-consent-error">{e("consent")}</InkError>}
-              <p className="t-narrative text-[0.92rem] italic leading-relaxed text-ink/62">{RECRUITMENT.submissionNote}</p>
+              <p className="t-narrative text-[0.92rem] italic leading-relaxed text-ink/72">{RECRUITMENT.submissionNote}</p>
               {/* Honeypot: hidden from people and assistive tech; bots tend to fill it. */}
               <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
                 <label>
@@ -626,7 +666,7 @@ function Review({ values, onEdit }: { values: Partial<ApplicationInput>; onEdit:
   const groups: { step: number; title: string; rows: [string, string | undefined][] }[] = [
     {
       step: 0,
-      title: "The name you write",
+      title: STEPS[0].title,
       rows: [
         ["Name", values.fullName],
         ["Roll number", values.rollNumber],
@@ -636,10 +676,10 @@ function Review({ values, onEdit }: { values: Partial<ApplicationInput>; onEdit:
         ["Branch", values.branch],
       ],
     },
-    { step: 1, title: "Your house", rows: [["House", house ? `House of ${house.name}` : undefined], ["Disciplines", domains.join(", ")]] },
+    { step: 1, title: STEPS[1].title, rows: [["House", house ? `House of ${house.name}` : undefined], ["Disciplines", domains.join(", ")]] },
     {
       step: 2,
-      title: "Your abilities",
+      title: STEPS[2].title,
       rows: [
         ["Skills", values.skills],
         ["Experience", values.experience],
@@ -650,7 +690,7 @@ function Review({ values, onEdit }: { values: Partial<ApplicationInput>; onEdit:
     },
     {
       step: 3,
-      title: "Your reasons",
+      title: STEPS[3].title,
       rows: [
         ["Why E Labs", values.whyJoin],
         ["To learn", values.learn],

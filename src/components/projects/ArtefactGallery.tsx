@@ -158,7 +158,7 @@ export function ArtefactGallery() {
 
         <ul
           data-hall
-          className="-mx-6 mt-16 flex snap-x snap-mandatory gap-6 overflow-x-auto px-6 pb-6 [scrollbar-width:none] md:mx-0 md:mt-24 md:grid md:grid-cols-4 md:gap-8 md:overflow-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden"
+          className="-mx-6 mt-16 flex snap-x snap-mandatory gap-6 overflow-x-auto overscroll-x-contain px-6 pb-6 [scrollbar-width:none] md:mx-0 md:mt-24 md:grid md:grid-cols-4 md:gap-8 md:overflow-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden"
         >
           {PROJECTS.map((p) => (
             <li key={p.id} data-vitrine className="w-[74vw] max-w-[320px] shrink-0 snap-center md:w-auto md:max-w-none">
@@ -195,12 +195,15 @@ function Vitrine({ project, tilt, onOpen }: { project: Project; tilt: boolean; o
     const r = el.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width;
     const y = (e.clientY - r.top) / r.height;
+    // Follow the pointer closely; the slow settle is only for leaving.
+    el.style.setProperty("--tilt-t", "90ms");
     el.style.setProperty("--ry", `${((x - 0.5) * 9).toFixed(2)}deg`);
     el.style.setProperty("--rx", `${((0.5 - y) * 6).toFixed(2)}deg`);
     el.style.setProperty("--mx", `${(x * 100).toFixed(1)}%`);
   };
   const onLeave = (e: ReactPointerEvent<HTMLElement>) => {
     const el = e.currentTarget;
+    el.style.setProperty("--tilt-t", "500ms");
     el.style.setProperty("--ry", "0deg");
     el.style.setProperty("--rx", "0deg");
     el.style.setProperty("--mx", "-30%");
@@ -214,7 +217,7 @@ function Vitrine({ project, tilt, onOpen }: { project: Project; tilt: boolean; o
       className="group relative cursor-pointer outline-offset-8 [--mx:-30%] [--rx:0deg] [--ry:0deg] [perspective:1100px] has-[:focus-visible]:outline has-[:focus-visible]:outline-1 has-[:focus-visible]:outline-gold-bright"
     >
       <div
-        className="relative transition-transform duration-500 ease-out [transform-style:preserve-3d] [transform:rotateX(var(--rx))_rotateY(var(--ry))]"
+        className="relative transition-transform [transition-duration:var(--tilt-t,500ms)] ease-out [transform-style:preserve-3d] [transform:rotateX(var(--rx))_rotateY(var(--ry))]"
       >
         {/* Finial */}
         <svg aria-hidden="true" viewBox="0 0 40 34" className="mx-auto block h-7 w-8">

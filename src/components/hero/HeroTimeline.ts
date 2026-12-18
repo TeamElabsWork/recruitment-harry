@@ -23,7 +23,7 @@ export interface HeroOverlayTargets {
  * ScrollTrigger scrubs its progress; the "Enter the Chamber" button scrolls
  * the page through the same range, so both inputs share one state.
  */
-export function buildHeroTimeline(el: HeroOverlayTargets) {
+export function buildHeroTimeline(el: HeroOverlayTargets, { mobile = false }: { mobile?: boolean } = {}) {
   const tl = gsap.timeline({ paused: true, defaults: { ease: "none" } });
 
   // ── I. The Awakening ──
@@ -36,8 +36,8 @@ export function buildHeroTimeline(el: HeroOverlayTargets) {
   if (el.copy) tl.to(el.copy, { autoAlpha: 0, y: 18, duration: 0.8, ease: "power1.in" }, 0.15);
   if (el.ctas) tl.to(el.ctas, { autoAlpha: 0, y: 22, duration: 0.8, ease: "power1.in" }, 0.2);
   if (el.scrollCue) tl.to(el.scrollCue, { autoAlpha: 0, duration: 0.4 }, 0.05);
-  if (el.line1) tl.to(el.line1, { yPercent: -120, letterSpacing: "0.32em", autoAlpha: 0, duration: 1.9, ease: "power2.in" }, 0.35);
-  if (el.line2) tl.to(el.line2, { yPercent: 120, letterSpacing: "0.26em", autoAlpha: 0, duration: 1.9, ease: "power2.in" }, 0.45);
+  if (el.line1) tl.to(el.line1, { yPercent: -120, ...(mobile ? {} : { letterSpacing: "0.32em" }), autoAlpha: 0, duration: 1.9, ease: "power2.in" }, 0.35);
+  if (el.line2) tl.to(el.line2, { yPercent: 120, ...(mobile ? {} : { letterSpacing: "0.26em" }), autoAlpha: 0, duration: 1.9, ease: "power2.in" }, 0.45);
 
   // ── II. The Unlocking ──
   tl.to(hero, { insignia: 1, duration: 0.7, ease: "power2.out" }, 3.0)

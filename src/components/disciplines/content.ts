@@ -10,7 +10,7 @@ export const CODEX_INTRO = "No gatekeeping: we look for curiosity and follow-thr
 export const PREREQUISITES_PDF = "/docs/e-labs-domain-prerequisites.pdf";
 
 export const JOIN_STEPS = [
-  { title: "Apply", text: "Pick a domain and fill a short form: who you are, what you've built, and why this domain." },
+  { title: "Apply", text: "Pick a domain and fill in a short form: who you are, what you've built, and why this domain." },
   { title: "Screening task", text: "A small, domain-specific task. Build, design, write or analyse something real, at your own pace." },
   { title: "Interview", text: "A friendly conversation with the domain leads about your task and what you want to learn next." },
   { title: "Onboard", text: "You're in. Meet your domain, pick up a first project and join the next build session." },

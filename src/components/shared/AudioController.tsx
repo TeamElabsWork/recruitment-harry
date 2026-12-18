@@ -29,13 +29,18 @@ export function SoundToggle({ compact = false }: { compact?: boolean }) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const wrap = useRef<HTMLDivElement>(null);
+  const levelsBtn = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open) return;
     const onDoc = (e: PointerEvent) => {
       if (!wrap.current?.contains(e.target as Node)) setOpen(false);
     };
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      levelsBtn.current?.focus({ preventScroll: true });
+    };
     document.addEventListener("pointerdown", onDoc);
     document.addEventListener("keydown", onKey);
     return () => {
@@ -72,6 +77,7 @@ export function SoundToggle({ compact = false }: { compact?: boolean }) {
         {!compact && <span className="t-eyebrow text-[0.55rem]">{sound.enabled ? "Sound on" : "Sound off"}</span>}
       </button>
       <button
+        ref={levelsBtn}
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
@@ -84,7 +90,7 @@ export function SoundToggle({ compact = false }: { compact?: boolean }) {
         </svg>
       </button>
       {open && (
-        <div id={panelId} className="absolute right-0 top-full mt-3 w-60 border border-gold/25 bg-obsidian/95 p-5 shadow-2xl backdrop-blur-md">
+        <div id={panelId} className={`absolute right-0 ${compact ? "bottom-full mb-3" : "top-full mt-3"} w-60 border border-gold/25 bg-obsidian/95 p-5 shadow-2xl backdrop-blur-md`}>
           <p className="t-eyebrow mb-4 text-[0.6rem] text-gold">Sound levels</p>
           {(
             [
@@ -95,7 +101,7 @@ export function SoundToggle({ compact = false }: { compact?: boolean }) {
             <label key={key} className="mb-4 block last:mb-0">
               <span className="t-ui mb-2 flex justify-between text-xs text-parchment/80">
                 {label}
-                <span className="tabular-nums text-parchment/50">{Math.round(sound[key] * 100)}</span>
+                <span className="tabular-nums text-parchment/70">{Math.round(sound[key] * 100)}</span>
               </span>
               <input
                 type="range"
@@ -108,7 +114,7 @@ export function SoundToggle({ compact = false }: { compact?: boolean }) {
               />
             </label>
           ))}
-          {!sound.enabled && <p className="t-ui mt-3 text-[0.7rem] text-parchment/50">Sound is currently off.</p>}
+          {!sound.enabled && <p className="t-ui mt-3 text-[0.7rem] text-parchment/70">Sound is currently off.</p>}
         </div>
       )}
       <style>{`@keyframes sound-bar { from { transform: scaleY(0.4); } to { transform: scaleY(1); } } [aria-pressed] span span { transform-origin: bottom; }`}</style>

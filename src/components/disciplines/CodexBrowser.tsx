@@ -124,7 +124,7 @@ export function CodexBrowser({
               House {ROMAN[houseIndex]} of IV
             </p>
           </div>
-          <ul aria-label={`Disciplines of ${house.title}`} className="row-start-2 -mx-3 flex gap-2 overflow-x-auto px-3 [scrollbar-width:none] sm:-mx-6 sm:px-6 fit:mx-0 fit:flex-wrap fit:px-0">
+          <ul aria-label={`Disciplines of ${house.title}`} className="row-start-2 -mx-3 flex gap-2 overflow-x-auto overscroll-x-contain px-3 [scrollbar-width:none] sm:-mx-6 sm:px-6 fit:mx-0 fit:flex-wrap fit:px-0">
             {house.domains.map((d) => {
               const f = FOLIO_BY_ID[d.id];
               const current = d.id === activeId;

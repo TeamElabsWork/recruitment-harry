@@ -37,13 +37,13 @@ export function DiaryField({
       <div className="flex items-baseline justify-between gap-3">
         <label htmlFor={fid(id)} className="diary-label">
           {label}
-          {optional && <span className="ml-2 normal-case tracking-normal text-ink/55 italic font-normal">(optional)</span>}
+          {optional && <span className="ml-2 normal-case tracking-normal text-ink/66 italic font-normal">(optional)</span>}
         </label>
         {counter}
       </div>
       {children}
       {hint && !error && (
-        <p id={`${fid(id)}-hint`} className="mt-1.5 font-[family-name:var(--font-narrative)] text-[0.9rem] italic text-ink/62">
+        <p id={`${fid(id)}-hint`} className="mt-1.5 font-[family-name:var(--font-narrative)] text-[0.9rem] italic text-ink/72">
           {hint}
         </p>
       )}
@@ -66,7 +66,7 @@ export function InkError({ id, children }: { id?: string; children: ReactNode })
 export function CharCount({ value, max }: { value?: string; max: number }) {
   const n = value?.length ?? 0;
   return (
-    <span aria-hidden className={`font-[family-name:var(--font-ui)] text-[0.62rem] tabular-nums tracking-wider ${n > max ? "text-crimson" : "text-ink/45"}`}>
+    <span aria-hidden className={`font-[family-name:var(--font-ui)] text-[0.62rem] tabular-nums tracking-wider ${n > max ? "text-crimson" : "text-ink/72"}`}>
       {n}/{max}
     </span>
   );

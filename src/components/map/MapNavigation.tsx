@@ -28,8 +28,8 @@ export function MapNavigation({ active, onHover, onSelect, compact }: Props) {
               <a
                 href={`#house-${w.id}`}
                 data-cursor-house={w.id}
-                onPointerEnter={() => onHover(w.id)}
-                onPointerLeave={() => onHover(null)}
+                onPointerEnter={(e) => e.pointerType !== "touch" && onHover(w.id)}
+                onPointerLeave={(e) => e.pointerType !== "touch" && onHover(null)}
                 onFocus={() => onHover(w.id)}
                 onBlur={() => onHover(null)}
                 onClick={(e) => {
