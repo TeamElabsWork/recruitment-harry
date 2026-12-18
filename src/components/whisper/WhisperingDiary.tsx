@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { SECTION_IDS } from "@/config/site";
-import { useExperience } from "@/stores/experience";
+import { isWeakPhone, useExperience } from "@/stores/experience";
 import { scrollToTarget } from "@/lib/scroll";
 import { elderHand, visitorHand } from "./fonts";
 import { EXCHANGE, INVITATION, replyTo, type DiaryLine } from "./script";
@@ -41,7 +41,8 @@ type Props = {
 export function WhisperingDiary({ embedded = false, onOpen, cover, held = false, leftNote }: Props = {}) {
   const reducedMotion = useExperience((s) => s.device.reducedMotion);
   const webgl = useExperience((s) => s.device.webgl);
-  const liteMode = useExperience((s) => s.liteMode);
+  // Weak phones write the diary without WebGL ink.
+  const liteMode = useExperience((s) => s.liteMode || isWeakPhone(s.device));
   const mobile = useExperience((s) => s.device.mobile);
 
   const sectionRef = useRef<HTMLElement>(null);

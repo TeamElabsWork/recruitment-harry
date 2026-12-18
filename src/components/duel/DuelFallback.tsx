@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useRef } from "react";
 import { SPELL } from "./duelState";
 
 /**
@@ -6,6 +9,10 @@ import { SPELL } from "./duelState";
  * the shock ring bursts); SMIL keeps everything alive between scrolls: the
  * rune ring turns, wands hover, tips sparkle, embers rise.
  * With `still`, it is a fixed composition at the moment of the lock.
+ *
+ * SMIL ignores CSS `animation-play-state`, so the section-level pause can't
+ * stop it: the SVG freezes its own clock while it is off screen. Left running,
+ * it restyled the arena every frame from anywhere on the page.
  */
 
 const CX = 800;
@@ -74,8 +81,18 @@ export function DuelFallback({ still = false }: { still?: boolean }) {
   const A0: [number, number] = [150, 520];
   const B0: [number, number] = [1450, 520];
   const anim = !still;
+  const ref = useRef<SVGSVGElement>(null);
+  useEffect(() => {
+    const svg = ref.current;
+    if (!svg || still) return;
+    svg.pauseAnimations();
+    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? svg.unpauseAnimations() : svg.pauseAnimations()), { rootMargin: "10% 0px" });
+    io.observe(svg);
+    return () => io.disconnect();
+  }, [still]);
   return (
     <svg
+      ref={ref}
       className="absolute inset-0 h-full w-full"
       viewBox="0 0 1600 900"
       preserveAspectRatio="xMidYMid slice"

@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SECTION_IDS, TRACK } from "@/config/site";
-import { useExperience } from "@/stores/experience";
+import { isWeakPhone, useExperience } from "@/stores/experience";
 import { useLoading } from "@/stores/loading";
 import { BEATS, DUEL_TASK, duelState, SPELL } from "./duelState";
 import { DuelFallback } from "./DuelFallback";
@@ -30,7 +30,8 @@ export function WandDuel() {
   const reducedMotion = useExperience((s) => s.device.reducedMotion);
   const mobile = useExperience((s) => s.device.mobile);
   const tier = useExperience((s) => s.device.tier);
-  const liteMode = useExperience((s) => s.liteMode);
+  // Weak phones get the SVG duel: a second WebGL scene costs them too much memory.
+  const liteMode = useExperience((s) => s.liteMode || isWeakPhone(s.device));
   // If the GPU drops the WebGL context (memory pressure, driver reset), rebuild
   // the 3D arena with a fresh context instead of swapping to the SVG version.
   // Only after repeated losses does the SVG fallback take over.

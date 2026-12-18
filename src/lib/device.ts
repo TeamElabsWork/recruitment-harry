@@ -36,6 +36,9 @@ const WEAK_MOBILE_GPU = /mali-(t|g[0-5]\d\b|g6[0-8]\b)|adreno \(tm\) ([1-5]\d\d|
  * - discrete desktop GPU: high
  * - integrated laptop GPU (most college laptops) or a recent phone: medium
  * - older/weak phone GPU, <= 4 cores on a phone, little memory, software GL: low
+ * - any phone reporting <= 4 GB: low. Budget 4 GB phones (Helio G-series,
+ *   Dimensity 6000s, Snapdragon 4/6-series) lagged badly at medium; Chrome
+ *   rounds 6 GB down to 4, so some 6 GB phones land here too.
  */
 export function detectDevice(): DeviceProfile {
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -52,7 +55,7 @@ export function detectDevice(): DeviceProfile {
 
   let tier: QualityTier = "high";
   if (mobile || integrated || memory <= 4 || cores <= 4 || maxTex < 8192) tier = "medium";
-  if (softwareGL || memory <= 2 || (mobile && (cores <= 4 || memory <= 3 || weakMobileGpu))) tier = "low";
+  if (softwareGL || memory <= 2 || (mobile && (cores <= 4 || memory <= 4 || weakMobileGpu))) tier = "low";
 
   return { webgl: ok, tier, reducedMotion, touch, mobile };
 }
