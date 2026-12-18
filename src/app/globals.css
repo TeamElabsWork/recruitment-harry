@@ -778,3 +778,7 @@ textarea.diary-input:focus {
 [data-offscreen] * {
   animation-play-state: paused !important;
 }
+/* Phones: off-screen sections are skipped outright (height pinned in JS). */
+[data-skip] {
+  content-visibility: hidden;
+}

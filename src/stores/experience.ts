@@ -16,6 +16,13 @@ export interface DeviceProfile {
   tierLocked?: boolean;
 }
 
+/**
+ * A phone in the low tier. These get the cheapest version of everything: one
+ * WebGL scene (the chamber) with a light bloom, 2D duel and diary, and
+ * off-screen sections skipped entirely.
+ */
+export const isWeakPhone = (d: DeviceProfile) => d.mobile && d.tier === "low";
+
 export type HeroPhase = "idle" | "awakening" | "unlocking" | "beyond";
 
 interface ExperienceState {

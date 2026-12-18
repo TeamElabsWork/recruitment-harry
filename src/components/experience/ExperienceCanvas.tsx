@@ -6,7 +6,7 @@ import { Canvas } from "@react-three/fiber";
 import { ChamberAssets } from "@/components/chamber/ChamberAssets";
 import { ChamberScene } from "@/components/chamber/ChamberScene";
 import { CAMERA_START } from "@/components/chamber/layout";
-import { useExperience } from "@/stores/experience";
+import { isWeakPhone, useExperience } from "@/stores/experience";
 import { dprRange } from "@/lib/device";
 import { useLoading, LOADING_TASKS } from "@/stores/loading";
 import { SceneLighting } from "./SceneLighting";
@@ -22,6 +22,7 @@ import { PerformanceManager } from "./PerformanceManager";
 export default function ExperienceCanvas({ active, onContextLost }: { active: boolean; onContextLost?: () => void }) {
   const tier = useExperience((s) => s.device.tier);
   const phone = useExperience((s) => s.device.mobile);
+  const weak = useExperience((s) => isWeakPhone(s.device));
   const report = useLoading((s) => s.report);
   const entered = useExperience((s) => s.entered);
   // >= 0.9: shaders compiled, start rendering; 1: first frames rendered.
@@ -60,7 +61,7 @@ export default function ExperienceCanvas({ active, onContextLost }: { active: bo
         <SceneLighting tier={tier} />
         <ChamberScene />
         <CameraController />
-        <PostProcessing tier={tier} grain={!phone} />
+        <PostProcessing tier={tier} grain={!phone} lite={weak} />
       </ChamberAssets>
       {/* measure only once the scene is compiled and on screen, so startup work can't trigger a false downgrade */}
       {entered && settled && <PerformanceManager />}

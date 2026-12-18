@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { PerformanceMonitor } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
 import { useExperience } from "@/stores/experience";
@@ -12,6 +12,11 @@ import { dprRange } from "@/lib/device";
  * the whole quality tier steps down (fewer particles, no planar reflection,
  * cheaper shadows). The tier never climbs back mid-session, which avoids
  * oscillation.
+ *
+ * Last resort for phones: if the lowest tier still runs below ~22 fps for
+ * about 7 s, the whole site switches to the lightweight experience (a still
+ * chamber beats a slideshow). The bar is deliberately low: phones in battery
+ * saver cap at 30 fps by design and must not trip it.
  */
 export function PerformanceManager() {
   const setDpr = useThree((s) => s.setDpr);
@@ -19,7 +24,9 @@ export function PerformanceManager() {
   const phone = useExperience((s) => s.device.mobile);
   const locked = useExperience((s) => s.device.tierLocked);
   const setDevice = useExperience((s) => s.setDevice);
+  const setLiteMode = useExperience((s) => s.setLiteMode);
   const [factor, setFactor] = useState(0.7);
+  const slow = useRef(0);
 
   const apply = (f: number) => {
     const [lo, hi] = dprRange(tier, phone);
@@ -27,7 +34,7 @@ export function PerformanceManager() {
     setDpr(Math.max(lo, lo + (device - lo) * f));
   };
 
-  return (
+  const monitor = (
     <PerformanceMonitor
       factor={factor}
       bounds={(refresh) => (refresh > 90 ? [55, 85] : [42, 58])}
@@ -42,5 +49,22 @@ export function PerformanceManager() {
         else if (tier === "medium") setDevice({ tier: "low" });
       }}
     />
+  );
+  return phone && tier === "low" && !locked ? (
+    <>
+      {monitor}
+      <PerformanceMonitor
+        bounds={() => [22, 24]}
+        onDecline={() => {
+          slow.current += 1;
+          if (slow.current >= 3) setLiteMode(true);
+        }}
+        onIncline={() => {
+          slow.current = 0;
+        }}
+      />
+    </>
+  ) : (
+    monitor
   );
 }

@@ -219,3 +219,13 @@ Still open: the remaining phone load is mostly building and compiling the 3D cha
 - **Sharper chamber on phones:** phones have their own device-pixel-ratio range (`dprRange()` in `src/lib/device.ts`): low 0.85–1.1, previously 0.6–1. The film grain is off on phones. If weak phones stutter in the chamber, lower that floor first.
 - **Apply Now (phones and tablets):** the button is slightly larger, with a brighter border and a gold halo that breathes through an opacity-only animation.
 - Checked with `tsc`, `eslint` and `next build`, plus headless screenshots at 390×844, 3×. Not yet tested on a real phone.
+
+## Round: budget (4 GB) phones
+
+- **Detection:** any phone reporting <= 4 GB of memory is now the low tier (`detectDevice` in `src/lib/device.ts`). Chrome rounds 6 GB down to 4, so some 6 GB phones land here too. `isWeakPhone()` in `src/stores/experience.ts` means a phone in the low tier.
+- **Chamber on weak phones:** one small-kernel bloom at 240 px tall instead of the full-resolution mipmap bloom chain, and no grade passes (`PostProcessing` `lite`).
+- **Duel and diary on weak phones:** their 2D versions, so the chamber is the only WebGL scene.
+- **SVG duel paused off screen:** its SMIL animations ignore CSS `animation-play-state`, so they ran from anywhere on the page and forced a restyle of the duel section every frame. `DuelFallback` now calls `pauseAnimations()` while it is off screen. Style recalculations per full scroll fell from about 14,300 to about 1,500.
+- **Off-screen sections skipped on phones:** `OffscreenPause` also sets `content-visibility: hidden` (`[data-skip]`) on sections more than a screen away. Their content-box height is pinned first, and the page layout was checked identical with and without skipping. It starts 2.5 s after entering, re-measures on width changes only (URL-bar resizes are ignored), and refreshes ScrollTrigger if a section comes back a different height.
+- **Last resort:** if a phone in the low tier runs below ~22 fps for about 7 s in a row, the site switches to the lightweight experience. 30 fps battery-saver phones don't trip it.
+- **Measured** with an emulated 360×800 4 GB phone, 4× CPU slowdown and a full scroll, against the previous commit: about 17% less main-thread work (layer work 11.6 → 3.9 s, paint 3.8 → 2.2 s; style 9.7 → 11.7 s, because restoring a skipped section has a one-off cost) and JS heap 57–88 MB → 34–38 MB. GPU savings (bloom, one WebGL context) can't be measured on a laptop and are probably the biggest win on a real phone. Not yet tested on a real phone.
