@@ -82,12 +82,12 @@ export function ApplicationLetter({ receipt, onWriteAnother }: { receipt: Receip
         </h3>
         <div className="t-narrative mt-5 space-y-4 text-[clamp(1rem,1.6vw,1.12rem)] leading-[1.75] text-ink/90">
           <p data-line>
-            Your application to <strong className="font-semibold" style={{ color: house.palette.primary }}>House of {house.name}</strong> has been received and
+            Your application to the <strong className="font-semibold" style={{ color: house.palette.primary }}>House of {house.name}</strong> has been received and
             recorded in the E Labs archive.
           </p>
           <p data-line>
             This letter confirms that your application was <em>submitted</em>. It is not a decision on selection. The recruitment team reads every application and
-            will contact you at the email address you provided about the next steps.
+            will contact you about next steps at the email address you gave.
           </p>
           <p data-line>Keep your reference safe in case you need to contact the team.</p>
         </div>

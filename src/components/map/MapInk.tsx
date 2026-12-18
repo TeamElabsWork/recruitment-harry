@@ -252,8 +252,8 @@ function Wing({ wing, active, onHover, onSelect, order }: { wing: MapWing; activ
       data-cursor-house={wing.id}
       className="map-wing"
       style={{ color: active ? wing.tint : INK, cursor: "pointer" }}
-      onPointerEnter={() => onHover(wing.id)}
-      onPointerLeave={() => onHover(null)}
+      onPointerEnter={(e) => e.pointerType !== "touch" && onHover(wing.id)}
+      onPointerLeave={(e) => e.pointerType !== "touch" && onHover(null)}
       onClick={() => onSelect(wing.id)}
     >
       <rect x={x - 14} y={top ? wing.label.y - 46 : y - 8} width={w + 28} height={h + 66} fill="transparent" stroke="none" />

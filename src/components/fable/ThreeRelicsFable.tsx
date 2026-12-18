@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SECTION_IDS, TRACK } from "@/config/site";
-import { useExperience } from "@/stores/experience";
+import { isWeakPhone, useExperience } from "@/stores/experience";
 import styles from "./fable.module.css";
 import { Curtains, FableScenery, WALKERS } from "./FableStage";
 import { FableText, PageRail, TitleCard, beatDomains } from "./FableText";
@@ -23,6 +23,7 @@ gsap.registerPlugin(ScrollTrigger);
 export function ThreeRelicsFable() {
   const reducedMotion = useExperience((s) => s.device.reducedMotion);
   const mobile = useExperience((s) => s.device.mobile);
+  const weak = useExperience((s) => isWeakPhone(s.device));
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
 
@@ -228,10 +229,14 @@ export function ThreeRelicsFable() {
       ft(inside("[data-domains]"), { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 1.6, ease: "power2.out" }, start + (end - start) * 0.45);
       ft(inside("[data-icon] [data-draw]"), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 2.4, stagger: 0.15 }, start + 0.3);
       const chars = inside("[data-ch]");
+      // Weak phones fade the letters in without the gold flash: scrubbing color
+      // restyles and repaints every shadowed letter on each scroll frame.
       ft(
         chars,
-        { opacity: 0, color: "#f2c77a" },
-        { opacity: 1, color: "#dccaa4", duration: 0.9, stagger: { amount: (end - start) * 0.36 } },
+        weak ? { opacity: 0 } : { opacity: 0, color: "#f2c77a" },
+        weak
+          ? { opacity: 1, duration: 0.9, stagger: { amount: (end - start) * 0.36 } }
+          : { opacity: 1, color: "#dccaa4", duration: 0.9, stagger: { amount: (end - start) * 0.36 } },
         start + 0.9,
       );
       if (!last) tl.to(el, { autoAlpha: 0, y: -16, duration: 1.3, ease: "power2.in" }, end - 1.3);
@@ -288,7 +293,7 @@ export function ThreeRelicsFable() {
       inView.disconnect();
       ctx.revert();
     };
-  }, [reducedMotion, mobile]);
+  }, [reducedMotion, mobile, weak]);
 
   if (reducedMotion) {
     return (

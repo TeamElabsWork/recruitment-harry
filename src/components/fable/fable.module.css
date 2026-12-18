@@ -289,6 +289,10 @@
   background-size: 200px 200px;
   animation: grain 0.9s steps(5) infinite;
 }
+/* Low-tier devices drop the moving grain, as the global grain already does. */
+:global(html[data-quality="low"]) .grain {
+  display: none;
+}
 
 @keyframes grain {
   0% { transform: translate3d(0, 0, 0); }

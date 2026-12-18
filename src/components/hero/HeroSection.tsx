@@ -110,7 +110,7 @@ export function HeroSection() {
     () => {
       const o = overlay.current;
       if (!o || simplified || !track.current) return;
-      const tl = buildHeroTimeline(o.targets());
+      const tl = buildHeroTimeline(o.targets(), { mobile: device.mobile }); // phones: no tracking scrub (it re-wraps the title mid-scroll)
       tlRef.current = tl;
       let last = 0;
       const st = ScrollTrigger.create({

@@ -169,7 +169,12 @@ export function Preloader() {
     <div
       ref={rootRef}
       className="fixed inset-0 z-[120] flex flex-col items-center justify-center bg-obsidian transition-opacity duration-[900ms]"
-      style={{ opacity: dissolving ? 0 : 1, transitionDelay: dissolving ? "150ms" : "0ms" }}
+      style={{
+        opacity: dissolving ? 0 : 1,
+        transitionDelay: dissolving ? "150ms" : "0ms",
+        pointerEvents: dissolving ? "none" : undefined,
+      }}
+      aria-hidden={dissolving || undefined}
       role="dialog"
       aria-modal="true"
       aria-label="Loading the E Labs chamber"
@@ -252,7 +257,7 @@ export function Preloader() {
       <div className="mt-6 flex flex-col items-center gap-3 text-center" style={{ opacity: dissolving ? 0 : 1, transition: "opacity 0.4s" }}>
         <ElabsLogo variant="word" className="h-7 w-auto sm:h-8" title="E Labs" />
         <p className="font-editorial text-lg italic text-parchment/80" aria-live="polite">
-          {complete ? "The chamber awaits." : "Preparing the Chamber..."}
+          {complete ? "The Chamber awaits." : "Preparing the Chamber…"}
         </p>
         <p ref={pctRef} className="t-eyebrow tabular-nums text-gold/70" aria-hidden>
           000

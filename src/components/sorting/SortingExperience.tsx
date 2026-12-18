@@ -83,7 +83,16 @@ export function SortingExperience() {
     });
   }, []);
 
+  const cancelAdvance = () => {
+    if (advanceTimer.current) {
+      clearTimeout(advanceTimer.current);
+      advanceTimer.current = null;
+    }
+    setPicked(null);
+  };
+
   const begin = () => {
+    cancelAdvance();
     sfx("click");
     setAnswers(Array(TOTAL).fill(null));
     setStep(0);
@@ -422,6 +431,7 @@ export function SortingExperience() {
                 type="button"
                 className="btn-quiet"
                 onClick={() => {
+                  cancelAdvance();
                   sfx("click");
                   setPhase("intro");
                   focusHeading();

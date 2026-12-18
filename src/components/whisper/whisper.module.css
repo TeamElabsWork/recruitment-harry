@@ -128,10 +128,15 @@
   white-space: nowrap;
   transition: background-color 0.3s, color 0.3s;
 }
-.send:hover,
 .send:focus-visible {
   background: rgba(58, 18, 12, 0.85);
   color: #e9dcc0;
+}
+@media (hover: hover) {
+  .send:hover {
+    background: rgba(58, 18, 12, 0.85);
+    color: #e9dcc0;
+  }
 }
 
 .still {

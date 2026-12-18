@@ -425,7 +425,7 @@ function StackedHouses({ animate }: { animate: boolean }) {
         <h2 id="houses-title" className="t-eyebrow text-gold-bright">
           The Four Houses
         </h2>
-        <p className="t-editorial mt-4 max-w-[36rem] text-[clamp(1.6rem,6vw,2.6rem)] italic text-ivory/85">Four disciplines, one society. Find the house where your craft belongs.</p>
+        <p className="t-editorial mt-4 max-w-[36rem] text-[clamp(1.6rem,6vw,2.6rem)] italic text-ivory/85">Four houses, one society. Find the house where your craft belongs.</p>
       </header>
       {HOUSES.map((h) => (
         <StackedHouse key={h.id} house={h} animate={animate} />

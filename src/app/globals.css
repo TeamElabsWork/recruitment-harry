@@ -45,6 +45,8 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  /* No grey flash on tapped elements (Android Chrome). */
+  -webkit-tap-highlight-color: transparent;
 }
 
 html.lenis,
@@ -93,6 +95,13 @@ html.wand-active input[type="radio"] {
   outline: 1px solid var(--color-gold-bright);
   outline-offset: 4px;
   border-radius: 1px;
+}
+/* Gold vanishes on parchment and the diary, so light pages get an ink ring. */
+.parchment :focus-visible,
+.diary-page :focus-visible,
+.letter-parchment :focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
 }
 
 .skip-link {
@@ -181,8 +190,12 @@ html.wand-active input[type="radio"] {
   transition:
     color 0.5s var(--ease-chamber),
     background 0.6s var(--ease-chamber),
-    border-color 0.6s var(--ease-chamber);
+    border-color 0.6s var(--ease-chamber),
+    transform 160ms var(--ease-chamber);
   isolation: isolate;
+}
+.btn-arcane:active {
+  transform: scale(0.97);
 }
 .btn-arcane::before,
 .btn-arcane::after {
@@ -199,17 +212,20 @@ html.wand-active input[type="radio"] {
 .btn-arcane::after {
   clip-path: inset(100% 0 0 100%);
 }
-.btn-arcane:hover::before,
-.btn-arcane:focus-visible::before {
-  clip-path: inset(0 0 0 0);
-}
-.btn-arcane:hover::after,
+.btn-arcane:focus-visible::before,
 .btn-arcane:focus-visible::after {
   clip-path: inset(0 0 0 0);
 }
-.btn-arcane:hover {
-  color: #fff8e6;
-  background: linear-gradient(180deg, rgba(36, 84, 62, 0.7), rgba(12, 20, 16, 0.7));
+/* Hover only on devices that really hover, so a tap doesn't leave it stuck on. */
+@media (hover: hover) {
+  .btn-arcane:hover::before,
+  .btn-arcane:hover::after {
+    clip-path: inset(0 0 0 0);
+  }
+  .btn-arcane:hover {
+    color: #fff8e6;
+    background: linear-gradient(180deg, rgba(36, 84, 62, 0.7), rgba(12, 20, 16, 0.7));
+  }
 }
 /* Phones: the header's Apply Now carries a soft gold halo so it reads over the
    dark scenes. Only the halo's opacity animates (compositor-only, no repaints). */
@@ -267,8 +283,10 @@ html.wand-active input[type="radio"] {
   color: var(--color-parchment);
   transition: color 0.4s var(--ease-chamber);
 }
-.btn-quiet:hover {
-  color: var(--color-ivory);
+@media (hover: hover) {
+  .btn-quiet:hover {
+    color: var(--color-ivory);
+  }
 }
 
 /* Ink underline that draws itself */
@@ -288,10 +306,14 @@ html.wand-active input[type="radio"] {
   transform-origin: left center;
   transition: transform 0.7s var(--ease-chamber);
 }
-.ink-link:hover::after,
 .ink-link:focus-visible::after,
 .ink-link[aria-current="true"]::after {
   transform: scaleX(1);
+}
+@media (hover: hover) {
+  .ink-link:hover::after {
+    transform: scaleX(1);
+  }
 }
 
 /* Shared parchment surface */
@@ -341,6 +363,8 @@ html[data-quality="low"] .grain::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
+    transition-delay: 0s !important;
+    animation-delay: 0s !important;
     scroll-behavior: auto !important;
   }
 }
@@ -412,7 +436,7 @@ html[data-quality="low"] .grain::after {
   appearance: none;
 }
 .diary-input::placeholder {
-  color: rgba(42, 29, 16, 0.42);
+  color: rgba(42, 29, 16, 0.6);
 }
 .diary-input:focus,
 .diary-input:focus-visible {
@@ -477,9 +501,15 @@ textarea.diary-input:focus {
   box-shadow: inset 0 1px 0 rgba(242, 233, 215, 0.12), 0 6px 14px -8px rgba(20, 12, 4, 0.8);
   transition: transform 0.3s var(--ease-chamber), box-shadow 0.3s, filter 0.3s;
 }
-.diary-btn:hover:not(:disabled) {
-  transform: translateY(-1px);
-  filter: brightness(1.12);
+@media (hover: hover) {
+  .diary-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    filter: brightness(1.12);
+  }
+}
+.diary-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+  filter: brightness(1);
 }
 .diary-btn:disabled {
   opacity: 0.6;
@@ -499,8 +529,10 @@ textarea.diary-input:focus {
   color: rgba(42, 29, 16, 0.75);
   transition: color 0.3s;
 }
-.diary-btn-ghost:hover {
-  color: var(--color-ink);
+@media (hover: hover) {
+  .diary-btn-ghost:hover {
+    color: var(--color-ink);
+  }
 }
 .diary-leaf {
   transform-style: preserve-3d;
