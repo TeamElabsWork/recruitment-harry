@@ -325,7 +325,7 @@ export function ThreeRelicsFable() {
         <PageRail />
       </div>
 
-      {/* Seams: dissolve from the vault above and into the houses below. */}
+      {/* Seams: dissolve from the duel above and into the houses below. */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[40vh] -translate-y-1/2"

@@ -90,7 +90,7 @@ export function HousePanel({ house, revealed, animate, domainsOpen, onExplore, o
       {stage && (
         <span
           aria-hidden
-          className="t-monument pointer-events-none absolute -top-[0.42em] left-[-0.06em] select-none text-[clamp(9rem,min(19vw,32vh),20rem)] leading-none"
+          className="t-monument pointer-events-none absolute -top-[0.42em] left-[-0.06em] select-none text-[clamp(9rem,min(19vw,32vh),20rem)] leading-none will-change-transform"
           style={{ color: "transparent", WebkitTextStroke: `1px ${p.glow}30`, transformOrigin: "20% 60%" }}
           data-r="numeral"
         >

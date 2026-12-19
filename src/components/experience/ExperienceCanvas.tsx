@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import * as THREE from "three";
 import { Canvas } from "@react-three/fiber";
 import { ChamberAssets } from "@/components/chamber/ChamberAssets";
@@ -28,6 +28,14 @@ export default function ExperienceCanvas({ active, onContextLost }: { active: bo
   // >= 0.9: shaders compiled, start rendering; 1: first frames rendered.
   const compiled = useLoading((s) => (s.tasks[LOADING_TASKS.shaders.id]?.progress ?? 0) >= 0.9);
   const settled = useLoading((s) => (s.tasks[LOADING_TASKS.shaders.id]?.progress ?? 0) >= 1);
+  // The pixel ratio PerformanceManager picks, held here so the Canvas prop and
+  // the renderer agree (see PerformanceManager). A new tier starts from its range.
+  const [dpr, setDpr] = useState<number | [number, number]>(() => dprRange(tier, phone));
+  const [dprFor, setDprFor] = useState(`${tier}:${phone}`);
+  if (dprFor !== `${tier}:${phone}`) {
+    setDprFor(`${tier}:${phone}`);
+    setDpr(dprRange(tier, phone));
+  }
 
   useEffect(() => {
     // this module (three, r3f, the scene) has finished downloading and evaluating
@@ -43,7 +51,7 @@ export default function ExperienceCanvas({ active, onContextLost }: { active: bo
       // browser restores the scroll position), or the preloader waits forever.
       frameloop={compiled && (active || !settled) ? "always" : "never"}
       shadows={tier === "low" ? false : "percentage"}
-      dpr={dprRange(tier, phone)}
+      dpr={dpr}
       gl={{ antialias: false, powerPreference: "high-performance", stencil: false, alpha: false }}
       camera={{ fov: 42, near: 0.1, far: 140, position: [...CAMERA_START.position] }}
       onCreated={({ gl, scene }) => {
@@ -64,7 +72,7 @@ export default function ExperienceCanvas({ active, onContextLost }: { active: bo
         <PostProcessing tier={tier} grain={!phone} lite={weak} />
       </ChamberAssets>
       {/* measure only once the scene is compiled and on screen, so startup work can't trigger a false downgrade */}
-      {entered && settled && <PerformanceManager />}
+      {entered && settled && <PerformanceManager onDpr={setDpr} />}
     </Canvas>
   );
 }

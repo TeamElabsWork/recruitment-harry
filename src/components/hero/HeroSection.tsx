@@ -49,11 +49,14 @@ export function HeroSection() {
     if (process.env.NODE_ENV !== "production") (window as unknown as { __hero: typeof hero }).__hero = hero;
   }, []);
 
-  // Pause rendering whenever the hero is off screen.
+  // Pause rendering whenever the hero is off screen. No margin: the duel's 3D
+  // arena follows directly, and while both rendered across the hand-over the
+  // first stretch of the duel dropped to about half its frame rate. The canvas
+  // keeps showing its last frame, so coming back up never flashes blank.
   useEffect(() => {
     const el = track.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => setActive(e.isIntersecting), { rootMargin: "10% 0px" });
+    const io = new IntersectionObserver(([e]) => setActive(e.isIntersecting));
     io.observe(el);
     return () => io.disconnect();
   }, []);

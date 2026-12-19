@@ -2,7 +2,6 @@
 
 import { useRef, useState } from "react";
 import { PerformanceMonitor } from "@react-three/drei";
-import { useThree } from "@react-three/fiber";
 import { useExperience } from "@/stores/experience";
 import { dprRange } from "@/lib/device";
 
@@ -13,13 +12,18 @@ import { dprRange } from "@/lib/device";
  * cheaper shadows). The tier never climbs back mid-session, which avoids
  * oscillation.
  *
+ * The pixel ratio goes back to the canvas through `onDpr`, which feeds the
+ * Canvas `dpr` prop. Setting it on the R3F store directly doesn't stick: the
+ * Canvas resets the store to its prop on every re-render, and each reset
+ * resized the canvas and reallocated every post-processing buffer (a stall of
+ * hundreds of milliseconds, repeated while scrolling the next section).
+ *
  * Last resort for phones: if the lowest tier still runs below ~22 fps for
  * about 7 s, the whole site switches to the lightweight experience (a still
  * chamber beats a slideshow). The bar is deliberately low: phones in battery
  * saver cap at 30 fps by design and must not trip it.
  */
-export function PerformanceManager() {
-  const setDpr = useThree((s) => s.setDpr);
+export function PerformanceManager({ onDpr }: { onDpr: (dpr: number) => void }) {
   const tier = useExperience((s) => s.device.tier);
   const phone = useExperience((s) => s.device.mobile);
   const locked = useExperience((s) => s.device.tierLocked);
@@ -31,7 +35,8 @@ export function PerformanceManager() {
   const apply = (f: number) => {
     const [lo, hi] = dprRange(tier, phone);
     const device = Math.min(window.devicePixelRatio || 1, hi);
-    setDpr(Math.max(lo, lo + (device - lo) * f));
+    // In 0.1 steps: every change resizes the canvas, so small swings must not.
+    onDpr(Math.round(Math.max(lo, lo + (device - lo) * f) * 10) / 10);
   };
 
   const monitor = (

@@ -3,6 +3,7 @@
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { sagCurve } from "@/lib/three/geometry";
 import { hero } from "@/components/hero/heroState";
 import { useChamberAssets } from "./ChamberAssets";
@@ -53,7 +54,15 @@ function useLanternGeometry() {
     const glass = new THREE.CylinderGeometry(0.235, 0.235, 0.84, 6, 1, true);
     const flame = new THREE.SphereGeometry(0.06, 12, 8);
     flame.scale(1, 1.8, 1);
-    return { cap, finial, base, drop, bar, glass, flame };
+    // The static parts merged by material: 4 draw calls per lantern instead of 12.
+    const bars = Array.from({ length: 6 }, (_, k) => {
+      const a = (k / 6) * Math.PI * 2;
+      return bar.clone().translate(Math.cos(a) * 0.25, 0.05, Math.sin(a) * 0.25);
+    });
+    const iron = mergeGeometries([cap, base], false)!;
+    const bronze = mergeGeometries([finial, drop, ...bars], false)!;
+    for (const g of [cap, base, finial, drop, bar, ...bars]) g.dispose();
+    return { iron, bronze, glass, flame };
   }, []);
 }
 
@@ -100,23 +109,13 @@ export function HangingLanterns() {
     });
   });
 
-  const bars = Array.from({ length: 6 }, (_, k) => {
-    const a = (k / 6) * Math.PI * 2;
-    return [Math.cos(a) * 0.25, 0.05, Math.sin(a) * 0.25] as const;
-  });
-
   return (
     <group>
       <StaticInstances geometry={linkGeo} material={materials.iron} matrices={chainMatrices} castShadow />
       {LANTERNS.map((pos, i) => (
         <group key={i} position={pos} ref={(el) => void (groups.current[i] = el)}>
-          <mesh geometry={geo.cap} material={materials.iron} castShadow />
-          <mesh geometry={geo.finial} material={materials.bronze} />
-          <mesh geometry={geo.base} material={materials.iron} castShadow />
-          <mesh geometry={geo.drop} material={materials.bronze} />
-          {bars.map((b, k) => (
-            <mesh key={k} geometry={geo.bar} material={materials.bronze} position={b} />
-          ))}
+          <mesh geometry={geo.iron} material={materials.iron} castShadow />
+          <mesh geometry={geo.bronze} material={materials.bronze} />
           <mesh geometry={geo.glass} material={materials.glass} position-y={0.05} />
           <mesh geometry={geo.flame} position-y={-0.1}>
             <meshBasicMaterial color={[6, 3.2, 1.2]} toneMapped={false} />

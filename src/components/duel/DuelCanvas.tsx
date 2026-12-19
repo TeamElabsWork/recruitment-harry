@@ -48,6 +48,8 @@ const F = {
   A: makePose(),
   B: makePose(),
   C: new THREE.Vector3(0, 1.45, 0),
+  /** Half the distance between the wands: closer on portrait screens (see Director). */
+  spread: 4.4,
   headA: new THREE.Vector3(),
   headB: new THREE.Vector3(),
   surge: 0,
@@ -100,12 +102,12 @@ function poseWand(w: WandPose, s: -1 | 1, b: Beats, p: number, t: number) {
   const recoil = Math.sin(Math.PI * smooth(0.335, 0.41, p));
   const thrown = b.burstOn ? Math.sin(Math.PI * Math.min(1, b.burst * 1.6)) * (1 - b.settle * 0.6) : 0;
 
-  w.pivot.set(s * (4.4 + 0.6 * thrown), 0.55 + 0.95 * b.arrive + bob + 0.5 * thrown, s * -0.05);
+  w.pivot.set(s * (F.spread + 0.6 * thrown), 0.55 + 0.95 * b.arrive + bob + 0.5 * thrown, s * -0.05);
 
   // upright and twirling before the charge, aimed across the circle after it
   const aimBlend = smooth(0.1, 0.26, p);
   upPose.set(s * -0.18 + 0.16 * Math.cos(t * 1.2 + ph), 1, 0.16 * Math.sin(t * 1.2 + ph)).normalize();
-  aimPose.set(-s * 4.4, 1.45 - w.pivot.y - 0.08, s * 0.05).normalize();
+  aimPose.set(-s * F.spread, 1.45 - w.pivot.y - 0.08, s * 0.05).normalize();
   restPose.set(-s * 0.32 + 0.1 * Math.cos(t * 0.9 + ph), 1, 0.1 * Math.sin(t * 0.9 + ph)).normalize();
   w.dir.copy(upPose).lerp(aimPose, aimBlend);
   if (thrown > 0) w.dir.lerp(tmpV.set(-s * 0.35, 1, 0).normalize(), thrown * 0.75);
@@ -130,6 +132,8 @@ function Director() {
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const size = useThree((s) => s.size);
   const look = useRef(new THREE.Vector3(0, 1.4, 0));
+  // Portrait framing, eased so it never jitters with the wands' bobbing.
+  const frame = useRef({ fov: 0, yaw: 0 });
 
   useFrame((state, dt) => {
     const d = Math.min(dt, 0.05);
@@ -140,6 +144,10 @@ function Director() {
     const p = F.p;
     const b = beatsAt(p);
     F.b = b;
+    // A tall phone frame can't hold wands 9 units apart from any angle without
+    // one of them leaving the frame or the lens going fish-eye: there they stand
+    // closer, and the lens is fitted to both below.
+    F.spread = size.width < size.height ? 2.7 : 4.4;
     poseWand(F.A, -1, b, p, t);
     poseWand(F.B, 1, b, p, t);
 
@@ -158,7 +166,7 @@ function Director() {
     cameraAt(p, camVals);
     const [az, R0, h, lookY, fov] = camVals;
     // Stay inside the ring of stones. On tall screens, look further along the
-    // duel line so both wands fit, and widen the lens.
+    // duel line so both wands fit, and fit the lens to them (below).
     const R = Math.min(portrait ? 9.6 : 10.2, R0 * (aspect < 1.4 ? 1.08 : 1));
     const azp = az + (portrait ? 0.62 : 0) + Math.sin(t * 0.21) * 0.015 * (still ? 0 : 1);
     const drift = still ? 0 : 1;
@@ -169,9 +177,38 @@ function Director() {
       look.current.y += Math.cos(t * 47) * F.shake;
     }
     camera.lookAt(look.current);
-    const targetFov = portrait ? fov + 20 : fov;
-    if (Math.abs(camera.fov - targetFov) > 0.01) {
-      camera.fov = targetFov;
+    let targetFov = fov;
+    let targetYaw = 0;
+    if (portrait) {
+      // Where both wands (pommel and tip) fall in the view: turn to centre the
+      // pair, and widen the lens just enough to keep them inside a margin.
+      camera.updateMatrixWorld();
+      let lo = Infinity;
+      let hi = -Infinity;
+      let vMax = 0;
+      for (const [w, end] of [[F.A, -GRIP], [F.A, 1 - GRIP], [F.B, -GRIP], [F.B, 1 - GRIP]] as const) {
+        tmpV2.copy(w.pivot).addScaledVector(w.dir, WAND_LEN * end).applyMatrix4(camera.matrixWorldInverse);
+        const z = Math.max(0.5, -tmpV2.z);
+        lo = Math.min(lo, tmpV2.x / z);
+        hi = Math.max(hi, tmpV2.x / z);
+        vMax = Math.max(vMax, Math.abs(tmpV2.y / z));
+      }
+      targetYaw = -Math.atan((lo + hi) / 2);
+      const half = (hi - lo) / 2 / 0.78;
+      const need = (2 * Math.atan(Math.max(half / aspect, vMax / 0.8)) * 180) / Math.PI;
+      targetFov = Math.min(78, Math.max(fov + 4, need));
+    }
+    const fr = frame.current;
+    if (fr.fov === 0 || still) {
+      fr.fov = targetFov;
+      fr.yaw = targetYaw;
+    } else {
+      fr.fov = damp(fr.fov, targetFov, 4, d);
+      fr.yaw = damp(fr.yaw, targetYaw, 4, d);
+    }
+    if (fr.yaw !== 0) camera.rotateY(fr.yaw);
+    if (Math.abs(camera.fov - fr.fov) > 0.01) {
+      camera.fov = fr.fov;
       camera.updateProjectionMatrix();
     }
   }, -2);

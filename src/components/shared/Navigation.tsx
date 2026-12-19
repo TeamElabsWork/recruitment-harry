@@ -76,7 +76,7 @@ export function Navigation() {
   };
 
   const isActive = (id: string) =>
-    active === id || (id === "chamber" && (active === "map" || active === "vault")) || (id === "houses" && (active === "sorting" || active === "disciplines")) || (id === "legacy" && (active === "fable" || active === "duel"));
+    active === id || (id === "chamber" && (active === "map" || active === "vault" || active === "duel")) || (id === "houses" && (active === "sorting" || active === "disciplines")) || (id === "legacy" && active === "fable");
 
   return (
     <>

@@ -82,7 +82,7 @@ export function buildHeroTimeline(el: HeroOverlayTargets, { mobile = false }: { 
     tl.to(el.maxim, { autoAlpha: 0, filter: "blur(6px)", duration: 0.6 }, 6.1);
   }
 
-  // (No full-screen whiteout: the hero ends on the open gate and cuts straight to the vault.)
+  // (No full-screen whiteout: the hero ends on the open gate and cuts straight to the duel.)
 
   // pad to exactly 10 units
   tl.set({}, {}, 10);

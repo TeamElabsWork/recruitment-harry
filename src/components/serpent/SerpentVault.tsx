@@ -22,7 +22,7 @@ const CHAPTERS = [
 ] as const;
 
 /**
- * The second page of the story: the serpent-and-skull vault
+ * After the map: the serpent-and-skull vault
  * (public/scenes/serpent-chamber.html) in a frame, pinned through a long scroll.
  * Scrolling drives the scene's camera and sculpture (via window.__vaultProgress)
  * and the motion graphics layered over it.
@@ -87,7 +87,9 @@ export function SerpentVault() {
         if (lenis) lenis.scrollTo(lenis.targetScroll + d.dy, { lerp: 0.1 });
         else window.scrollBy({ top: d.dy });
       } else if (d.type === "vault-cam" && hudRef.current && typeof d.az === "number" && typeof d.el === "number" && typeof d.r === "number") {
-        hudRef.current.textContent = `AZ ${String(Math.round(d.az) % 360).padStart(3, "0")}°  ·  EL ${String(Math.round(d.el)).padStart(2, "0")}°  ·  R ${d.r.toFixed(2)}`;
+        const text = `AZ ${String(Math.round(d.az) % 360).padStart(3, "0")}°  ·  EL ${String(Math.round(d.el)).padStart(2, "0")}°  ·  R ${d.r.toFixed(2)}`;
+        // The scene reports every frame; only touch the DOM when the readout changes.
+        if (hudRef.current.textContent !== text) hudRef.current.textContent = text;
       }
     };
     window.addEventListener("message", onMsg);
@@ -165,6 +167,11 @@ export function SerpentVault() {
       // Phones: the still drifts slowly closer (one image layer, transform only).
       tl.fromTo(q("[data-poster]"), { scale: 1 }, { scale: 1.14, duration: D }, 0);
       tl.set({}, {}, D);
+      // Play the timeline to the end and back once, silently, while it is built
+      // (behind the preloader): every tween records its start values now. Left
+      // lazy, each one read computed styles the first time the scroll reached it,
+      // which forced a full-page restyle in the middle of the first pass.
+      tl.progress(1, true).progress(0, true);
 
       ScrollTrigger.create({
         trigger: section,
@@ -254,32 +261,40 @@ export function SerpentVault() {
             <div data-words className="absolute inset-0 opacity-0 mix-blend-screen">
               <p
                 data-word-a
-                className="absolute left-0 top-[9%] whitespace-nowrap font-[family-name:var(--font-display)] text-[clamp(5rem,17vw,17rem)] leading-none text-transparent"
+                className="absolute left-0 top-[9%] will-change-transform whitespace-nowrap font-[family-name:var(--font-display)] text-[clamp(5rem,17vw,17rem)] leading-none text-transparent"
                 style={{ WebkitTextStroke: "1px rgba(184,155,89,0.28)" }}
               >
                 SERPENT · SERPENT
               </p>
               <p
                 data-word-b
-                className="absolute bottom-[8%] left-0 whitespace-nowrap font-[family-name:var(--font-display)] text-[clamp(5rem,17vw,17rem)] leading-none text-transparent"
+                className="absolute bottom-[8%] left-0 will-change-transform whitespace-nowrap font-[family-name:var(--font-display)] text-[clamp(5rem,17vw,17rem)] leading-none text-transparent"
                 style={{ WebkitTextStroke: "1px rgba(127,214,170,0.22)" }}
               >
                 THE VAULT · THE VAULT
               </p>
             </div>
 
-            {/* Rune rings around the sculpture */}
-            <div data-rings className={`absolute left-1/2 ${mobile ? "top-[42%]" : "top-1/2"} -translate-x-1/2 -translate-y-1/2 opacity-0`}>
-              <svg viewBox="-200 -200 400 400" className="h-[min(92vh,92vw)] w-[min(92vh,92vw)] text-gold/45">
-                <g data-ring-a>{ring(188, 72)}</g>
-                <g data-ring-b className="text-emerald-glow/50">
-                  {ring(164, 48, "0.012 0.008")}
-                </g>
-              </svg>
+            {/* Rune rings around the sculpture. Each ring is its own SVG on its own layer and
+                turns as a whole, so the compositor rotates it without redrawing ~120 ticks
+                every frame (rotating a group inside one SVG repainted all of it). */}
+            <div data-rings className={`absolute left-1/2 ${mobile ? "top-[42%]" : "top-1/2"} -translate-x-1/2 -translate-y-1/2 opacity-0 will-change-transform`}>
+              <div className="relative h-[min(92vh,92vw)] w-[min(92vh,92vw)]">
+                <div data-ring-a className="absolute inset-0 will-change-transform">
+                  <svg viewBox="-200 -200 400 400" className="h-full w-full text-gold/45">
+                    {ring(188, 72)}
+                  </svg>
+                </div>
+                <div data-ring-b className="absolute inset-0 will-change-transform">
+                  <svg viewBox="-200 -200 400 400" className="h-full w-full text-emerald-glow/50">
+                    {ring(164, 48, "0.012 0.008")}
+                  </svg>
+                </div>
+              </div>
             </div>
 
             {/* Focus brackets */}
-            <div data-brackets className={`absolute left-1/2 ${mobile ? "top-[42%]" : "top-1/2"} h-[min(46vh,78vw)] w-[min(46vh,78vw)] -translate-x-1/2 -translate-y-1/2 opacity-0`}>
+            <div data-brackets className={`absolute left-1/2 ${mobile ? "top-[42%]" : "top-1/2"} h-[min(46vh,78vw)] w-[min(46vh,78vw)] -translate-x-1/2 -translate-y-1/2 opacity-0 will-change-transform`}>
               {[
                 "left-0 top-0 border-l border-t",
                 "right-0 top-0 border-r border-t",
@@ -306,7 +321,7 @@ export function SerpentVault() {
             {/* Progress rail */}
             <div className="absolute right-[3.5%] top-1/2 hidden h-[44vh] -translate-y-1/2 sm:block">
               <div className="relative h-full w-px bg-parchment/15">
-                <div data-rail-fill className="absolute inset-0 origin-top bg-gold/80" />
+                <div data-rail-fill className="absolute inset-0 origin-top bg-gold/80 will-change-transform" />
                 {CHAPTERS.map((c) => (
                   <span
                     key={c.n}
@@ -330,7 +345,7 @@ export function SerpentVault() {
         )}
       </div>
 
-      {/* Soft dissolves across the seams with the hero above and the map below.
+      {/* Soft dissolves across the seams with the map above and the projects below.
           They hang off the section edges, so they scroll away once the stage pins. */}
       <div
         aria-hidden

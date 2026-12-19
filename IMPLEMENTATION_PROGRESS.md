@@ -241,3 +241,68 @@ Four read-only reviews (mobile-native / animation-performance, interrupt-ui, imp
 - **Copy:** discipline limit has a real message ("Choose up to four disciplines.") and the hint says so; "Four houses, one society."; "the House of …" in the letter; "fill in a short form"; "keep this to N characters or fewer"; Chamber capitalised and a real ellipsis in the preloader; review headings reuse the step titles.
 
 Left for the owner (design decisions): pull-to-refresh, slower/faster menu and dialog timings, sub-12px labels site-wide, "domain" vs "discipline" wording elsewhere, the franchise house names in the fable vs the footer disclaimer, the sorting artefact's width/height animation.
+
+## Round: laptop scroll and loading after going live (2026-12-20)
+
+The live domain serves the same build as the old Vercel link (same files and JS, both measured about 41 fps), so the hosting was not the cause. Measured on this laptop (Ryzen 7 8840HS, Radeon 780M, plugged in), production build, headless Chrome on the real GPU, 1440×900 at 1×, medium tier, full wheel scroll:
+
+| | Before | After |
+| --- | --- | --- |
+| Preloader | 15.9 s | 13.7 s |
+| Whole-page scroll | 42.9 fps, 54 janky frames | 46.8 fps, 36 janky frames |
+| Houses | 38 fps | 55 fps |
+| Duel | 38 fps | 44 fps |
+| Vault | 23 fps, worst frame 733 ms | 25–29 fps, worst frame about 500 ms |
+
+Changes:
+- **Chamber pixel ratio** (`ExperienceCanvas`, `PerformanceManager`): the adaptive pixel ratio was set on the R3F store, and the Canvas resets the store to its `dpr` prop on every re-render. Each reset resized the canvas and reallocated every post-processing buffer, about 1 s of stalls while scrolling the vault. The value now goes through the `dpr` prop, in 0.1 steps.
+- **Houses colour** (`HouseShowcase`): `--house-glow` was set on the whole stage every frame of a hand-over, which restyled everything inside it (1.6 s of style work per scroll). It is now set only on the title row and the indicator, the two places that use it.
+- **Off-screen sections skipped on laptops too** (`OffscreenPause`): `content-visibility: hidden` for sections more than a screen away, previously phones only. Checked that the page height and every section's position are identical with and without skipping, at the top, at the bottom and after scrolling back.
+- **Vault overlay on the compositor** (`SerpentVault`): each rune ring is its own SVG on its own layer and rotates as a whole (rotating a group inside one SVG repainted about 120 ticks every frame); the drifting words, brackets and progress rail are promoted layers; the camera readout only touches the DOM when its text changes.
+- **Vault build** (`public/scenes/serpent-chamber.html`): the five normal maps are computed in Web Workers (about 1.8 s off the main thread), height maps are drawn on CPU canvases (`willReadFrequently`) so reading them back no longer stalls on the GPU, and the build yields with timers instead of animation frames. `init()` waits for the workers before compiling, so the first frame is unchanged.
+- **Tried and dropped:** sandboxing the vault frame to give it its own process. Chrome 159 kept it in the page's process anyway, and as a cross-origin frame it stopped receiving animation frames while off screen.
+
+Still open:
+- **Vault:** it is still the slowest section (GPU-bound with the page around it; 60 fps on its own).
+- **Loading:** most of what remains is linking shaders behind the preloader: the chamber's post-processing variants (about 0.8 s), the environment map's PMREM shaders (about 0.4 s), and the duel and house scenes' warm-ups.
+
+Real laptops usually run at 1.25–1.5× pixel ratio, so the GPU-bound numbers there are lower than these. Not yet measured on real phones.
+
+### Second pass: section swap, phone duel, more scroll work (2026-12-20)
+
+**Order:** the duel and the serpent vault swapped places. The page now runs hero, duel, fable, houses, map, vault, projects, and so on. `SECTION_IDS` and the menu groups follow the new order.
+
+**Duel on phones:** in portrait, the wands sat outside the frame.
+- 3D (`DuelCanvas`): on a tall screen the duellists stand closer together. Each frame, the camera turns and widens just enough to fit both wands from pommel to tip, damped so it never jumps.
+- 2D fallback (`DuelFallback`): it has a separate tall layout with the wands near the centre.
+- Checked with screenshots at 390×844 on both the 3D and the 2D path.
+
+**Scroll** (same laptop and settings as above):
+
+| | Previous pass | Now |
+| --- | --- | --- |
+| Whole-page scroll | 46.8 fps | 47.2 fps, 29 janky frames |
+| Vault | 25–29 fps | 54 fps, worst frame 50 ms |
+| Houses | 55 fps | 57 fps |
+| Chamber | | 52 fps |
+| Duel | 44 fps (old position) | 26 fps, worst frame 484 ms (was 950 ms) |
+| Preloader | 13.7 s | 16.2 s (noisy between runs: 13.7–17.2 s) |
+
+Changes:
+- **Off-screen work** (`OffscreenPause`):
+  - Animations now pause as soon as a section leaves the screen.
+  - Sections are un-skipped half a screen ahead instead of a whole screen. This means the section below no longer paints while the one on screen scrolls.
+- **Chamber draw calls** (`HangingLanterns`, `GateMechanism`):
+  - Each lantern's iron and bronze parts are merged into one mesh each.
+  - The gate's rivets and pin parts are merged.
+  - About 8% fewer draw calls in the chamber.
+- **Scroll timelines** (`WandDuel`, `SerpentVault`): pre-warmed once at setup. The first scroll into them no longer reads styles for every tween.
+- **Hero and duel observers:** these no longer use a margin, so the chamber stops rendering as soon as it leaves the screen.
+- **Promoted layers:** the duel's large words, shock ring and brackets, and the house numeral.
+
+**Duel:**
+- Frame by frame, the duel holds 60 fps while scrolling.
+- Its average is pulled down by a few one-off hitches:
+  - One as the chamber hands over.
+  - Several as the fable below renders for the first time.
+- Hiding the fable's paper and grain textures made no measurable difference. The cause of the slow first render of the fable is still open.

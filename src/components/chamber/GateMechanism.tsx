@@ -3,6 +3,7 @@
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { annularSectorShape, gearGeometry, insigniaShape, bevelRingGeometry } from "@/lib/three/geometry";
 import { hero } from "@/components/hero/heroState";
 import { useChamberAssets } from "./ChamberAssets";
@@ -116,7 +117,16 @@ export function GateMechanism() {
     const bezel = new THREE.TorusGeometry(0.12, 0.028, 8, 28);
     const bolt = new THREE.CylinderGeometry(0.05, 0.06, 0.06, 10);
     bolt.rotateX(Math.PI / 2);
-    return { petals, medallion, ringA, ringB, ringC, smallGear, tinyGear, pin, pinCap, pinCollar, insignia, insigniaBack, gem, bezel, bolt };
+    // Parts that never move relative to their group are merged, to save draw
+    // calls: each petal's three rivets, and each pin's bronze cap and collar.
+    const rivets = petals.map((_, k) => {
+      const { mid } = segmentAngles(k);
+      const a = mid - SEG * 0.32;
+      return mergeGeometries([1.6, 2.85, 3.95].map((r) => bolt.clone().translate(Math.cos(a) * r, Math.sin(a) * r, -0.66)), false)!;
+    });
+    const pinBronze = mergeGeometries([pinCap.clone().translate(-0.45, 0, 0), pinCollar.clone().translate(-0.18, 0, 0)], false)!;
+    for (const g of [bolt, pinCap, pinCollar]) g.dispose();
+    return { petals, medallion, ringA, ringB, ringC, smallGear, tinyGear, pin, pinBronze, insignia, insigniaBack, gem, bezel, rivets };
   }, [detail]);
 
   const petalGroups = useRef<(THREE.Group | null)[]>([]);
@@ -221,14 +231,7 @@ export function GateMechanism() {
               castShadow
             />
             {/* rivets along the petal */}
-            {[1.6, 2.85, 3.95].map((r) => (
-              <mesh
-                key={r}
-                geometry={geos.bolt}
-                material={materials.iron}
-                position={[Math.cos(mid - SEG * 0.32) * r, Math.sin(mid - SEG * 0.32) * r, -0.66]}
-              />
-            ))}
+            <mesh geometry={geos.rivets[k]} material={materials.iron} />
           </group>
         );
       })}
@@ -270,8 +273,7 @@ export function GateMechanism() {
         return (
           <group key={i} ref={(el) => void (pins.current[i] = el)} rotation-z={ang}>
             <mesh geometry={geos.pin} material={materials.iron} castShadow />
-            <mesh geometry={geos.pinCap} material={materials.bronze} position-x={-0.45} castShadow />
-            <mesh geometry={geos.pinCollar} material={materials.bronze} position-x={-0.18} />
+            <mesh geometry={geos.pinBronze} material={materials.bronze} castShadow />
           </group>
         );
       })}

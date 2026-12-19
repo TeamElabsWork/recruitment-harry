@@ -39,12 +39,12 @@ export const NAV_ITEMS: NavItem[] = [
 /** Section anchors used across the page, in story order. */
 export const SECTION_IDS = {
   chamber: "chamber",
-  vault: "vault",
+  duel: "duel",
   fable: "fable",
   houses: "houses",
   map: "map",
+  vault: "vault",
   legacy: "legacy",
-  duel: "duel",
   projects: "projects",
   disciplines: "disciplines",
   sorting: "sorting",

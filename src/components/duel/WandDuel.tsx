@@ -70,11 +70,13 @@ export function WandDuel() {
     window.setTimeout(() => setLosses((n) => n + 1), 60);
   }, []);
 
-  // Render only while the section is on (or about to come on) screen.
+  // Render only while the section is on screen. No early start: the chamber sits
+  // right above, and two 3D scenes rendering at once (at the gate's heaviest
+  // moment) halved the frame rate across the hand-over.
   useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => setActive(e.isIntersecting), { rootMargin: "25% 0px" });
+    const io = new IntersectionObserver(([e]) => setActive(e.isIntersecting));
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -164,6 +166,11 @@ export function WandDuel() {
         tl.to(q("[data-fb-shock]"), { scale: 5, opacity: 0, duration: 12, ease: "expo.out" }, 73.9);
       }
       tl.set({}, {}, D);
+      // Play the timeline to the end and back once, silently, while it is built
+      // (behind the preloader): every tween records its start values now. Left
+      // lazy, each one read computed styles the first time the scroll reached it,
+      // which forced a full-page restyle in the middle of the first pass.
+      tl.progress(1, true).progress(0, true);
 
       const labels = BEATS.map((b) => b.title);
       let lastBeat = -1;
@@ -260,19 +267,21 @@ export function WandDuel() {
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-obsidian to-transparent" />
 
         <div aria-hidden className="pointer-events-none absolute inset-0 select-none">
-          {/* giant outlined words */}
+          {/* giant outlined words, each on its own layer: they slide with every scroll
+              frame, and unpromoted the GPU re-rasterised the huge stroked text each time
+              (single raster jobs of up to ~0.9 s on integrated graphics) */}
           {!still && (
             <div data-words className="absolute inset-0 opacity-0">
               <p
                 data-word-a
-                className="absolute left-0 top-[7%] whitespace-nowrap font-[family-name:var(--font-display)] text-[clamp(4.5rem,15vw,15rem)] leading-none text-transparent"
+                className="absolute left-0 top-[7%] whitespace-nowrap will-change-transform font-[family-name:var(--font-display)] text-[clamp(4.5rem,15vw,15rem)] leading-none text-transparent"
                 style={{ WebkitTextStroke: "1px rgba(61,255,142,0.16)" }}
               >
                 CAST · COUNTER · CAST
               </p>
               <p
                 data-word-b
-                className="absolute bottom-[10%] left-0 whitespace-nowrap font-[family-name:var(--font-display)] text-[clamp(4.5rem,15vw,15rem)] leading-none text-transparent"
+                className="absolute bottom-[10%] left-0 whitespace-nowrap will-change-transform font-[family-name:var(--font-display)] text-[clamp(4.5rem,15vw,15rem)] leading-none text-transparent"
                 style={{ WebkitTextStroke: "1px rgba(255,51,70,0.16)" }}
               >
                 TWO LIGHTS · ONE CIRCLE
@@ -309,12 +318,12 @@ export function WandDuel() {
 
           {/* overlay shock ring */}
           {!still && (
-            <div data-shock className="absolute left-1/2 top-[47%] h-[40vmin] w-[40vmin] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#ffe2b0]/70 opacity-0 shadow-[0_0_24px_rgba(255,200,140,0.3)]" />
+            <div data-shock className="absolute left-1/2 top-[47%] h-[40vmin] w-[40vmin] -translate-x-1/2 -translate-y-1/2 rounded-full will-change-transform border border-[#ffe2b0]/70 opacity-0 shadow-[0_0_24px_rgba(255,200,140,0.3)]" />
           )}
 
           {/* focus brackets */}
           {!still && (
-            <div data-brackets className="absolute left-1/2 top-[47%] h-[34vmin] w-[54vmin] -translate-x-1/2 -translate-y-1/2 opacity-0">
+            <div data-brackets className="absolute left-1/2 top-[47%] h-[34vmin] w-[54vmin] -translate-x-1/2 -translate-y-1/2 opacity-0 will-change-transform">
               {["left-0 top-0 border-l border-t", "right-0 top-0 border-r border-t", "left-0 bottom-0 border-l border-b", "right-0 bottom-0 border-r border-b"].map((c) => (
                 <span key={c} className={`absolute h-6 w-6 border-gold-bright/70 ${c}`} />
               ))}

@@ -142,7 +142,10 @@
       try { parent.postMessage({ type: 'vault-progress', p: pct / 100 }, '*'); } catch (e) {}
     }
 
-    const nextFrame = () => new Promise(r => requestAnimationFrame(r));
+    // E Labs: yields with a timer, not requestAnimationFrame, so the build
+    // never waits on animation frames (which Chrome withholds from some
+    // off-screen frames) and hands the page back between steps quickly.
+    const nextFrame = () => new Promise(r => setTimeout(r, 0));
 
     // =========================================================================
     // 1. SDF MATH & WATERTIGHT OUTWARD-WINDING SURFACE NETS ENGINE
@@ -451,19 +454,13 @@
     // =========================================================================
     // 2. PROCEDURAL PBR TEXTURE GENERATORS (BONE, ENAMEL, 2048px SCALES, EYES, PEDESTAL)
     // =========================================================================
-    function heightToNormalTexture(heightCanvas, strength = 2.6, repeatX = 1, repeatY = 1) {
-      const w = heightCanvas.width, h = heightCanvas.height;
-      const src = heightCanvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data;
-      const out = document.createElement('canvas');
-      out.width = w; out.height = h;
-      const ctx = out.getContext('2d');
-      const img = ctx.createImageData(w, h);
-      const dst = img.data;
-      // Same Sobel filter as before, but heights are read once into a float
-      // array and edges wrap per row/column, not per sample (about 5x faster).
+    // Sobel height -> normal map. Heights are read once into a float array and
+    // edges wrap per row/column, not per sample. Kept as a plain function so the
+    // same source runs in a worker (below) or, as a fallback, on this thread.
+    function sobelNormals(src, w, h, strength) {
+      const dst = new Uint8ClampedArray(w * h * 4);
       const H = new Float32Array(w * h);
       for (let i = 0; i < w * h; i++) H[i] = src[i * 4] / 255;
-
       for (let y = 0; y < h; y++) {
         const r0 = ((y - 1 + h) % h) * w, r1 = y * w, r2 = ((y + 1) % h) * w;
         for (let x = 0; x < w; x++) {
@@ -479,10 +476,45 @@
           dst[idx + 3] = 255;
         }
       }
-      ctx.putImageData(img, 0, 0);
+      return dst;
+    }
+
+    // E Labs: this frame shares the host page's main thread, so the ~2 s of
+    // normal-map maths ran as a freeze of the whole site while it loaded. Each
+    // map is now computed in a worker; the texture is returned at once and
+    // filled in when its worker answers. init() waits for all of them before
+    // compiling and uploading, so the scene is unchanged when it first shows.
+    const pendingNormalMaps = [];
+    let normalWorkerUrl = null;
+    try {
+      normalWorkerUrl = URL.createObjectURL(new Blob(
+        [`${sobelNormals.toString()}\nonmessage = (e) => { const { src, w, h, strength } = e.data; const out = sobelNormals(src, w, h, strength); postMessage(out, [out.buffer]); };`],
+        { type: 'text/javascript' }));
+    } catch (e) {}
+
+    function heightToNormalTexture(heightCanvas, strength = 2.6, repeatX = 1, repeatY = 1) {
+      const w = heightCanvas.width, h = heightCanvas.height;
+      const src = heightCanvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data;
+      const out = document.createElement('canvas');
+      out.width = w; out.height = h;
+      const ctx = out.getContext('2d');
       const tex = new THREE.CanvasTexture(out);
       tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
       tex.repeat.set(repeatX, repeatY);
+      const fill = (dst) => {
+        ctx.putImageData(new ImageData(dst, w, h), 0, 0);
+        tex.needsUpdate = true;
+      };
+      const inline = () => fill(sobelNormals(src, w, h, strength));
+      if (!normalWorkerUrl) { inline(); return tex; }
+      pendingNormalMaps.push(new Promise((resolve) => {
+        let worker;
+        try { worker = new Worker(normalWorkerUrl); } catch (e) { inline(); resolve(); return; }
+        worker.onmessage = (e) => { fill(e.data); worker.terminate(); resolve(); };
+        worker.onerror = () => { worker.terminate(); inline(); resolve(); };
+        // Copied, not transferred: the inline fallback above still needs `src`.
+        worker.postMessage({ src, w, h, strength });
+      }));
       return tex;
     }
 
@@ -493,7 +525,7 @@
       const rgh = document.createElement('canvas');
       col.width = hgt.width = rgh.width = s;
       col.height = hgt.height = rgh.height = s;
-      const cCtx = col.getContext('2d'), hCtx = hgt.getContext('2d'), rCtx = rgh.getContext('2d');
+      const cCtx = col.getContext('2d'), hCtx = hgt.getContext('2d', { willReadFrequently: true }), rCtx = rgh.getContext('2d');
 
       cCtx.fillStyle = '#d6c8ad';
       cCtx.fillRect(0, 0, s, s);
@@ -557,7 +589,7 @@
       const rgh = document.createElement('canvas');
       col.width = hgt.width = rgh.width = s;
       col.height = hgt.height = rgh.height = s;
-      const cCtx = col.getContext('2d'), hCtx = hgt.getContext('2d'), rCtx = rgh.getContext('2d');
+      const cCtx = col.getContext('2d'), hCtx = hgt.getContext('2d', { willReadFrequently: true }), rCtx = rgh.getContext('2d');
 
       // Base warm antique ivory enamel
       cCtx.fillStyle = '#ece3d0';
@@ -622,7 +654,7 @@
       const rgh = document.createElement('canvas');
       col.width = hgt.width = rgh.width = s;
       col.height = hgt.height = rgh.height = s;
-      const cCtx = col.getContext('2d'), hCtx = hgt.getContext('2d'), rCtx = rgh.getContext('2d');
+      const cCtx = col.getContext('2d'), hCtx = hgt.getContext('2d', { willReadFrequently: true }), rCtx = rgh.getContext('2d');
 
       cCtx.fillStyle = '#05120a';
       cCtx.fillRect(0, 0, s, s);
@@ -788,7 +820,7 @@
       const rgh = document.createElement('canvas');
       col.width = hgt.width = rgh.width = w;
       col.height = hgt.height = rgh.height = h;
-      const cCtx = col.getContext('2d'), hCtx = hgt.getContext('2d'), rCtx = rgh.getContext('2d');
+      const cCtx = col.getContext('2d'), hCtx = hgt.getContext('2d', { willReadFrequently: true }), rCtx = rgh.getContext('2d');
 
       cCtx.fillStyle = '#201711';
       cCtx.fillRect(0, 0, w, h);
@@ -1518,7 +1550,7 @@
       col.width = hgt.width = s;
       col.height = hgt.height = s;
       const cCtx = col.getContext('2d');
-      const hCtx = hgt.getContext('2d');
+      const hCtx = hgt.getContext('2d', { willReadFrequently: true });
 
       // Dark mortar base
       cCtx.fillStyle = '#090d0c';
@@ -3988,8 +4020,8 @@
     window.__vaultProgress = -1;
     window.__vaultCam = { az: 0, el: 0, r: 0 };
 
-    // E Labs: this page runs in a sandboxed frame (its own process), so the host
-    // talks to it only through messages.
+    // E Labs: the host talks to this page only through messages. (It is a
+    // same-origin frame, so it shares the host page's main thread.)
     window.addEventListener('message', e => {
       if (e.source !== window.parent || !e.data) return;
       if (e.data.type === 'vault-set') {
@@ -4414,6 +4446,8 @@
       // Otherwise the first frame compiles all 26 programs synchronously and
       // freezes the whole page for seconds.
       setProgress(92);
+      // Normal maps computed in workers (see heightToNormalTexture) land here.
+      await Promise.all(pendingNormalMaps);
       try {
         await renderer.compileAsync(scene, camera);
         scene.traverse(o => {
@@ -4425,15 +4459,16 @@
       setProgress(100);
       await nextFrame();
       loadingOverlay.classList.add('hidden');
+      // Render a few warm-up frames directly (this links the last shader
+      // variants and fills the shadow maps) instead of waiting for animation
+      // frames, which an off-screen cross-origin frame doesn't get.
+      for (let i = 0; i < 3; i++) {
+        renderer.render(scene, camera);
+        await nextFrame();
+      }
       animate();
-      // Report ready after a few rendered frames.
-      let warm = 0;
-      const signalReady = () => {
-        if (++warm < 4) return requestAnimationFrame(signalReady);
-        window.__vaultReady = true;
-        try { parent.postMessage({ type: 'vault-ready' }, '*'); } catch (e) {}
-      };
-      requestAnimationFrame(signalReady);
+      window.__vaultReady = true;
+      try { parent.postMessage({ type: 'vault-ready' }, '*'); } catch (e) {}
     }
 
     // The module may finish after the load event (it awaits frames above).

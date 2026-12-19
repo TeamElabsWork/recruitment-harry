@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SPELL } from "./duelState";
 
 /**
@@ -17,8 +17,18 @@ import { SPELL } from "./duelState";
 
 const CX = 800;
 const CY = 430;
-const TIP_A: [number, number] = [530, 446];
-const TIP_B: [number, number] = [1070, 446];
+type Pt = [number, number];
+/**
+ * Where the wands lie: grip (A0/B0) and tip. The art is 1600x900, cropped to
+ * cover the screen, so a portrait phone only sees a strip about x 590-1010 wide.
+ * There the wands rise from the lower corners of that strip instead of lying
+ * across the full width (which put both of them off screen).
+ */
+const LAYOUT: Record<"wide" | "tall", { A0: Pt; B0: Pt; TIP_A: Pt; TIP_B: Pt }> = {
+  wide: { A0: [150, 520], B0: [1450, 520], TIP_A: [530, 446], TIP_B: [1070, 446] },
+  tall: { A0: [630, 700], B0: [970, 700], TIP_A: [742, 452], TIP_B: [858, 452] },
+};
+const TALL = "(max-aspect-ratio: 1/1)";
 
 function wandPath(p0: [number, number], p1: [number, number]) {
   const dx = p1[0] - p0[0];
@@ -78,8 +88,15 @@ const GLYPHS = Array.from({ length: 36 }, (_, i) => {
 });
 
 export function DuelFallback({ still = false }: { still?: boolean }) {
-  const A0: [number, number] = [150, 520];
-  const B0: [number, number] = [1450, 520];
+  const [tall, setTall] = useState(() => typeof window !== "undefined" && window.matchMedia(TALL).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(TALL);
+    const on = () => setTall(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  const { A0, B0, TIP_A, TIP_B } = LAYOUT[tall ? "tall" : "wide"];
   const anim = !still;
   const ref = useRef<SVGSVGElement>(null);
   useEffect(() => {

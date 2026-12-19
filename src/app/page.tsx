@@ -37,11 +37,11 @@ export default function Home() {
       <Navigation />
       <main id="main">
         <HeroSection />
-        <SerpentVault />
+        <WandDuel />
         <ThreeRelicsFable />
         <HouseShowcase />
         <MarauderMap />
-        <WandDuel />
+        <SerpentVault />
         <ArtefactGallery />
         <CeremonyStage />
         <DisciplinesCodex />

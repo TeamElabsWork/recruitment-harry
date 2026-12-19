@@ -106,6 +106,11 @@ function HouseStage({ tier, webgl, reducedMotion }: { tier: "high" | "medium" | 
   const crests = useRef<(HTMLDivElement | null)[]>([]);
   const motes = useRef<(HTMLDivElement | null)[]>([]);
   const sweep = useRef<HTMLDivElement>(null);
+  // The only elements that draw with the house colour. The colour is set on them,
+  // not on the stage: a custom property changed on the stage restyles every
+  // element inside it, on every frame of a hand-over.
+  const glowTitle = useRef<HTMLDivElement>(null);
+  const glowNav = useRef<HTMLElement>(null);
   const target = useRef(0);
 
   const [active, setActive] = useState(0);
@@ -209,9 +214,11 @@ function HouseStage({ tier, webgl, reducedMotion }: { tier: "high" | "medium" | 
       if (bar.current) bar.current.style.transform = `scaleX(${(v / 3).toFixed(4)})`;
       const s = stage.current;
       if (s) {
-        s.style.setProperty("--house-glow", mixRgb(GLOWS, v));
         s.style.backgroundColor = mixRgb(BGS, v);
       }
+      const glow = mixRgb(GLOWS, v);
+      glowTitle.current?.style.setProperty("--house-glow", glow);
+      glowNav.current?.style.setProperty("--house-glow", glow);
       for (let i = 0; i < 4; i++) {
         const d = v - i;
         const o = Math.max(0, 1 - Math.abs(d));
@@ -388,7 +395,7 @@ function HouseStage({ tier, webgl, reducedMotion }: { tier: "high" | "medium" | 
         </div>
 
         {/* section title */}
-        <div className="pointer-events-none absolute left-[8vw] right-[8vw] top-[max(6.5rem,11vh)] z-20 flex items-center gap-5">
+        <div ref={glowTitle} className="pointer-events-none absolute left-[8vw] right-[8vw] top-[max(6.5rem,11vh)] z-20 flex items-center gap-5">
           {/* on a short screen the label steps aside (the indicator below names the houses) */}
           <h2 id="houses-title" className="t-eyebrow text-ivory/70 squat:sr-only">
             The Four Houses
@@ -397,7 +404,7 @@ function HouseStage({ tier, webgl, reducedMotion }: { tier: "high" | "medium" | 
         </div>
 
         {/* persistent indicator */}
-        <nav aria-label="The four houses" className="absolute bottom-[6vh] left-[8vw] right-[8vw] z-20">
+        <nav ref={glowNav} aria-label="The four houses" className="absolute bottom-[6vh] left-[8vw] right-[8vw] z-20">
           <span aria-hidden className="mb-3 block h-px w-full bg-ivory/10">
             <span ref={bar} className="block h-full w-full origin-left bg-[var(--house-glow)]" style={{ transform: "scaleX(0)" }} />
           </span>
