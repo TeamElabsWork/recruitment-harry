@@ -68,9 +68,9 @@ export const HOUSES: House[] = [
       { id: "ai", label: "AI / ML", blurb: "Models that see, hear, speak and reason.", prerequisites: ["Solid Python, including lists, dicts, functions and classes", "Comfort with basic statistics and linear algebra", "Exposure to NumPy, pandas or scikit-learn", "A small ML project or Kaggle notebook you can walk us through", "Willingness to read papers and documentation"] },
       { id: "cloud", label: "Cloud Computing", blurb: "Infrastructure that never goes down.", prerequisites: ["Comfort with the Linux command line", "Basic networking: IP, DNS, ports and HTTP", "Exposure to Docker or any cloud console", "Some scripting in Bash or Python", "Interest in automation and reliability"] },
       { id: "cyber", label: "Cyber Security", blurb: "Think like an attacker, build like a defender.", prerequisites: ["Basic networking and Linux fundamentals", "Curiosity about how systems break", "Any CTF, TryHackMe or HackTheBox experience", "Some scripting in Python or Bash", "A strong sense of ethics and responsible disclosure"] },
-      { id: "data", label: "Data Analytics", blurb: "Turning raw numbers into decisions.", prerequisites: ["Comfort with Excel or Google Sheets formulas", "Basic SQL: SELECT, JOIN, GROUP BY", "Some Python with pandas, or willingness to learn fast", "Clear thinking about averages, distributions and bias", "Ability to explain a chart to a non-technical person"] },
+      { id: "data", label: "Data Science & Business Analytics", blurb: "Turning raw numbers into decisions.", prerequisites: ["Basic knowledge of Python, SQL and Excel.", "Basic understanding of statistics and probability.","Curiosity about machine learning and predictive analytics.","Ability to interpret data, identify trends and derive business insights.","Interest in data visualization, real-world problem-solving and data-driven decision-making."] },
     ],
-    motif: "constellation",
+      motif: "constellation",
   },
   {
     id: "hardware",
