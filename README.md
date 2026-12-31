@@ -8,11 +8,11 @@ diary.
 
 ## Run it locally
 
-Requires Node.js 20 or newer.
+Requires Node.js 20.19+, 22.12+, or 24+.
 
 ```bash
 npm install
-cp .env.example .env.local   # then set DATABASE_URL (see below)
+Copy-Item .env.example .env.local  # then set DATABASE_URL (see below)
 npm run dev                  # http://localhost:3000
 ```
 
@@ -26,18 +26,34 @@ Useful URL flags while developing:
 | `?quality=low\|medium\|high` | Lock the 3D quality tier (turns off automatic downgrades) |
 | `?lite` | Lightweight mode: no WebGL hero, illustrated fallback |
 
-## Database (applications)
+## Prisma and PostgreSQL
 
-Applications are stored in PostgreSQL. Neon, Supabase or any Postgres 14+ works.
+The project uses Prisma ORM 7 with PostgreSQL. Supabase and Neon connection
+strings are supported.
 
-1. Create a database and copy its connection string.
-2. Put it in `.env.local` as `DATABASE_URL=...`. It is read only on the server
-   by `src/app/api/recruitment/route.ts`; never prefix it with `NEXT_PUBLIC_`.
-3. Create the table:
+1. Copy your database provider's connection string into `DATABASE_URL` in
+   `.env.local`. Next.js and Prisma load it through `@next/env`. Shell
+   environment variables take precedence.
+2. For a new database, run [db/schema.sql](db/schema.sql), followed by
+   [db/house-catalog.sql](db/house-catalog.sql), using your provider's SQL
+   editor. The second script populates the four houses and fifteen domains.
+3. Run `npm run db:generate` and `npm run dev`. Client generation also runs
+   during installation and before production builds.
 
-   ```bash
-   psql "$DATABASE_URL" -f db/schema.sql
-   ```
+The Prisma schema maps the application, house and domain tables. The
+read-only `GET /api/houses` endpoint returns the stored catalog. The site uses
+`src/config/house-catalog.json` for its visual experience, including when no
+database is connected. After editing the catalog, run `npm run catalog:sql`
+to regenerate the SQL seed and `npm run catalog:check` to check it.
+
+For an existing database with the earlier house categories, review and run
+`db/house-categories-upgrade.sql` before accepting new applications. It
+retains old values for review. Existing applications are not reassigned.
+
+Prisma 7 uses `prisma.config.ts` for CLI connections and the PostgreSQL
+adapter for runtime queries. If adopting Prisma Migrate for an existing
+database, establish a migration baseline first. Review planned migrations
+before applying them to a live database.
 
 What the API does:
 
@@ -65,7 +81,9 @@ console, or connect a spreadsheet or BI tool with a read-only role.
 | `src/components/map`, `houses`, `legacy`, `projects`, `sorting`, `recruitment` | Page sections, in story order |
 | `src/lib/three`, `src/shaders` | Procedural textures, geometry and GLSL materials |
 | `src/app/api/recruitment` | Application endpoint |
-| `db/schema.sql` | Database schema |
+| `db/schema.sql`, `db/house-catalog.sql`, `prisma/schema.prisma` | PostgreSQL setup, house catalog and Prisma models |
+| `src/config/house-catalog.json` | House identities, domain grouping and visual content |
+| `src/app/api/houses` | Stored house catalog endpoint |
 
 See [ASSET_REQUIREMENTS.md](ASSET_REQUIREMENTS.md) for the content and assets the
 society needs to supply. See [IMPLEMENTATION_PROGRESS.md](IMPLEMENTATION_PROGRESS.md)

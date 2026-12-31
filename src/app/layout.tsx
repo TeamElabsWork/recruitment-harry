@@ -33,7 +33,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "E Labs: The Chamber of Innovation",
   description:
-    "Four Houses. Infinite Possibilities. One E Labs. Recruitment is open for Software, Hardware, Creativity and Outreach.",
+    "Four Houses. Infinite Possibilities. One E Labs. Recruitment is open for Ravenclaw, Hufflepuff, Gryffindor and Slytherin.",
   openGraph: {
     title: "E Labs: The Chamber of Innovation",
     description: "Magic is merely technology waiting to be discovered.",

@@ -169,7 +169,7 @@ export function CodexPlate({
         </div>
 
         <h5 data-page-in className="cramped:sr-only font-ui font-medium uppercase tracking-[0.36em] text-[0.55rem] text-parchment/70 fit:text-[0.6rem]">
-          What we look for
+          Suggested preparation
         </h5>
         <ol className="mt-2 grid gap-1 cramped:gap-0.5 fit:mt-[1.6svh] fit:gap-[1svh]">
           {domain.prerequisites.map((p, i) => (

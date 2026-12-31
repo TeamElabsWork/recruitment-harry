@@ -4,7 +4,7 @@
  * React renders.
  */
 export const houseState = {
-  /** Continuous house position, 0 (Software) … 3 (Outreach), already eased with holds */
+  /** Continuous house position, 0 (Ravenclaw) … 3 (Slytherin), already eased with holds */
   u: 0,
   /** Pointer in stage space, -1…1 */
   px: 0,

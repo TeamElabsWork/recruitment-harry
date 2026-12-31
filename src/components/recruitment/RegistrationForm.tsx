@@ -457,7 +457,7 @@ export function RegistrationForm({ onSubmitted, active }: { onSubmitted: (r: Rec
                       <fieldset data-ink aria-describedby={e("subdomains") ? "apply-subdomains-error" : "apply-subdomains-hint"}>
                         <legend className="diary-label mb-1">Disciplines within the house</legend>
                         <p id="apply-subdomains-hint" className="mb-4 font-[family-name:var(--font-narrative)] text-[0.9rem] italic text-ink/72">
-                          Choose up to four. No gatekeeping: each discipline looks for curiosity and follow-through.
+                          Choose up to five. You can describe skills you are still learning.
                         </p>
                         <div className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
                           {houseDef.domains.map((d, di) => {
@@ -497,12 +497,12 @@ export function RegistrationForm({ onSubmitted, active }: { onSubmitted: (r: Rec
                           })}
                         </div>
                         <div role="alert">{e("subdomains") && <InkError id="apply-subdomains-error">{e("subdomains")}</InkError>}</div>
-                        {/* What the chosen domains look for (E-Labs Domain Prerequisites) */}
+                        {/* Suggested preparation for the chosen domains */}
                         {houseDef.domains
                           .filter((d) => chosen.includes(d.id))
                           .map((d) => (
                             <div key={`pre-${d.id}`} className="mt-5 border-l-2 pl-4" style={{ borderColor: houseDef.palette.primary }}>
-                              <p className="diary-label !text-[0.58rem]">{d.label} looks for</p>
+                              <p className="diary-label !text-[0.58rem]">Preparing for {d.label}</p>
                               <ul className="t-narrative mt-1.5 space-y-0.5 text-[0.86rem] leading-snug text-ink/72">
                                 {d.prerequisites.map((p) => (
                                   <li key={p}>· {p}</li>

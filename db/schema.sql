@@ -16,7 +16,7 @@ create table if not exists applications (
   phone           text not null,
   year_of_study   text not null,
   branch          text not null,
-  house           text not null check (house in ('software', 'hardware', 'creativity', 'outreach')),
+  house           text not null check (house in ('ravenclaw', 'hufflepuff', 'gryffindor', 'slytherin')),
   subdomains      text[] not null,
   skills          text not null,
   experience      text,

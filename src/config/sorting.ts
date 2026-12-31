@@ -36,101 +36,421 @@ export interface SortingQuestion {
 
 export const SORTING_QUESTIONS: SortingQuestion[] = [
   {
-    id: "midnight",
-    theme: "Problem-solving",
-    prompt: "It is past midnight and an idea will not let you sleep. What do you reach for first?",
-    options: [
-      { id: "a", label: "A blank file and a terminal", weights: { software: 3 }, trait: "you reach for a blank file when an idea arrives", domain: { software: "java" } },
-      { id: "b", label: "A multimeter and a box of spare parts", weights: { hardware: 3 }, trait: "you test ideas with your hands and a multimeter", domain: { hardware: "iot" } },
-      { id: "c", label: "A sketchbook, to see what it looks like", weights: { creativity: 3, software: 1 }, trait: "you sketch an idea before anything else", domain: { creativity: "uiux" } },
-      { id: "d", label: "My phone, to tell someone who would love it", weights: { outreach: 3 }, trait: "you share an idea the moment it exists", domain: { outreach: "marketing" } },
-    ],
+    "id": "reel",
+    "theme": "Campus tech fest",
+    "prompt": "E-Labs has 24 hours to pull off a campus tech fest. What’s your first move?",
+    "options": [
+      {
+        "id": "a",
+        "label": "Give me last year’s data. I want to know why half the teams got stuck on round two.",
+        "weights": {
+          "ravenclaw": 3
+        },
+        "trait": "you begin by looking for patterns",
+        "domain": {
+          "ravenclaw": "data"
+        }
+      },
+      {
+        "id": "b",
+        "label": "Give me a sensor and a laptop. I’ll have a working demo by lunch.",
+        "weights": {
+          "hufflepuff": 3
+        },
+        "trait": "you turn an idea into a working demo",
+        "domain": {
+          "hufflepuff": "iot"
+        }
+      },
+      {
+        "id": "c",
+        "label": "Kill the lights for ten seconds. I’ve got an opening shot.",
+        "weights": {
+          "gryffindor": 3
+        },
+        "trait": "you imagine a compelling opening shot",
+        "domain": {
+          "gryffindor": "photo"
+        }
+      },
+      {
+        "id": "d",
+        "label": "How big is the venue? Because I just pitched it to three other societies.",
+        "weights": {
+          "slytherin": 3
+        },
+        "trait": "you take initiative and bring partners together",
+        "domain": {
+          "slytherin": "marketing"
+        }
+      }
+    ]
   },
   {
-    id: "code",
-    theme: "Coding",
-    prompt: "How does writing code feel to you?",
-    options: [
-      { id: "a", label: "Like home. I could do it for hours.", weights: { software: 3 }, trait: "code feels like home to you", domain: { software: "web" } },
-      { id: "b", label: "Best when it makes something physical move or light up", weights: { hardware: 3, software: 1 }, trait: "you like code that moves real things", domain: { hardware: "iot" } },
-      { id: "c", label: "A means to an end. I care how the result looks and feels.", weights: { creativity: 3 }, trait: "you care most about how the result looks and feels", domain: { creativity: "uiux" } },
-      { id: "d", label: "I would rather explain what it does to the world", weights: { outreach: 3 }, trait: "you would rather explain the work than write it", domain: { outreach: "venture" } },
-    ],
+    "id": "curiosity",
+    "theme": "Starting an idea",
+    "prompt": "What draws you into a new project?",
+    "options": [
+      {
+        "id": "a",
+        "label": "A question nobody has answered yet",
+        "weights": {
+          "ravenclaw": 3
+        },
+        "trait": "you enjoy investigating questions",
+        "domain": {
+          "ravenclaw": "ai"
+        }
+      },
+      {
+        "id": "b",
+        "label": "A chance to build something useful",
+        "weights": {
+          "hufflepuff": 3
+        },
+        "trait": "you enjoy making useful things",
+        "domain": {
+          "hufflepuff": "web"
+        }
+      },
+      {
+        "id": "c",
+        "label": "A chance to express an idea visually",
+        "weights": {
+          "gryffindor": 3
+        },
+        "trait": "you express ideas through design",
+        "domain": {
+          "gryffindor": "uiux"
+        }
+      },
+      {
+        "id": "d",
+        "label": "A chance to bring people together",
+        "weights": {
+          "slytherin": 3
+        },
+        "trait": "you enjoy bringing people together",
+        "domain": {
+          "slytherin": "social"
+        }
+      }
+    ]
   },
   {
-    id: "box",
-    theme: "Electronics",
-    prompt: "Someone leaves a box of old circuit boards on your desk. What happens next?",
-    options: [
-      { id: "a", label: "I salvage parts and build something new", weights: { hardware: 3 }, trait: "you would salvage a box of old boards into something new", domain: { hardware: "iot" } },
-      { id: "b", label: "I connect one to the internet and log what it senses", weights: { hardware: 2, software: 2 }, trait: "you want devices to talk to the internet", domain: { hardware: "iot", software: "ai" } },
-      { id: "c", label: "I photograph them. The traces are beautiful.", weights: { creativity: 3 }, trait: "you see beauty in a circuit board's traces", domain: { creativity: "photo" } },
-      { id: "d", label: "I organise a repair workshop around them", weights: { outreach: 3, hardware: 1 }, trait: "you turn a box of parts into an event for others", domain: { outreach: "marketing" } },
-    ],
+    "id": "weekend",
+    "theme": "Free afternoon",
+    "prompt": "Which project would you choose for a free afternoon?",
+    "options": [
+      {
+        "id": "a",
+        "label": "A programming puzzle with a time limit",
+        "weights": {
+          "ravenclaw": 3
+        },
+        "trait": "you enjoy solving programming puzzles",
+        "domain": {
+          "ravenclaw": "competitive"
+        }
+      },
+      {
+        "id": "b",
+        "label": "A mobile app prototype",
+        "weights": {
+          "hufflepuff": 3
+        },
+        "trait": "you like building applications",
+        "domain": {
+          "hufflepuff": "app"
+        }
+      },
+      {
+        "id": "c",
+        "label": "A short edited film",
+        "weights": {
+          "gryffindor": 3
+        },
+        "trait": "you enjoy shaping footage into a story",
+        "domain": {
+          "gryffindor": "video"
+        }
+      },
+      {
+        "id": "d",
+        "label": "A pitch for a new campus venture",
+        "weights": {
+          "slytherin": 3
+        },
+        "trait": "you enjoy pitching new ideas",
+        "domain": {
+          "slytherin": "venture"
+        }
+      }
+    ]
   },
   {
-    id: "afternoon",
-    theme: "Creativity",
-    prompt: "Pick the afternoon you would most enjoy.",
-    options: [
-      { id: "a", label: "Shipping a feature and watching people use it", weights: { software: 3 }, trait: "you enjoy shipping features people use", domain: { software: "web" } },
-      { id: "b", label: "Soldering at a bench with music on", weights: { hardware: 3 }, trait: "an afternoon at the soldering bench sounds right", domain: { hardware: "iot" } },
-      { id: "c", label: "Cutting a short film or laying out a poster", weights: { creativity: 3 }, trait: "you would spend an afternoon cutting film or setting type", domain: { creativity: "photo" } },
-      { id: "d", label: "Planning an event and filling the room", weights: { outreach: 3 }, trait: "you like planning events that fill a room", domain: { outreach: "marketing" } },
-    ],
+    "id": "team",
+    "theme": "Team role",
+    "prompt": "What would you contribute to a team?",
+    "options": [
+      {
+        "id": "a",
+        "label": "Find patterns and compare possible explanations",
+        "weights": {
+          "ravenclaw": 3
+        },
+        "trait": "you find patterns in information",
+        "domain": {
+          "ravenclaw": "data"
+        }
+      },
+      {
+        "id": "b",
+        "label": "Implement the working parts together",
+        "weights": {
+          "hufflepuff": 3
+        },
+        "trait": "you enjoy collaborative implementation",
+        "domain": {
+          "hufflepuff": "java"
+        }
+      },
+      {
+        "id": "c",
+        "label": "Develop the visual direction",
+        "weights": {
+          "gryffindor": 3
+        },
+        "trait": "you develop a visual direction",
+        "domain": {
+          "gryffindor": "uiux"
+        }
+      },
+      {
+        "id": "d",
+        "label": "Coordinate the people and the plan",
+        "weights": {
+          "slytherin": 3
+        },
+        "trait": "you coordinate people around a plan",
+        "domain": {
+          "slytherin": "marketing"
+        }
+      }
+    ]
   },
   {
-    id: "app",
-    theme: "Design",
-    prompt: "An app you use every day is confusing. What do you want to do about it?",
-    options: [
-      { id: "a", label: "Redraw the screens so the flow makes sense", weights: { creativity: 3, software: 1 }, trait: "you want to redraw confusing screens", domain: { creativity: "uiux" } },
-      { id: "b", label: "Rebuild it myself, properly", weights: { software: 3 }, trait: "you would rather rebuild a broken app yourself", domain: { software: "android" } },
-      { id: "c", label: "Replace it with a physical button that just works", weights: { hardware: 3 }, trait: "you would replace a confusing app with a button that just works", domain: { hardware: "iot" } },
-      { id: "d", label: "Write to the makers and gather others who agree", weights: { outreach: 3 }, trait: "you speak up and gather people who agree", domain: { outreach: "venture" } },
-    ],
+    "id": "demo",
+    "theme": "Demo day",
+    "prompt": "What would you most like to show at a demo?",
+    "options": [
+      {
+        "id": "a",
+        "label": "An intelligent model and what it learned",
+        "weights": {
+          "ravenclaw": 3
+        },
+        "trait": "you enjoy exploring intelligent models",
+        "domain": {
+          "ravenclaw": "ai"
+        }
+      },
+      {
+        "id": "b",
+        "label": "A device that communicates with an app",
+        "weights": {
+          "hufflepuff": 3
+        },
+        "trait": "you connect devices with applications",
+        "domain": {
+          "hufflepuff": "iot"
+        }
+      },
+      {
+        "id": "c",
+        "label": "A photo series with a clear story",
+        "weights": {
+          "gryffindor": 3
+        },
+        "trait": "you tell stories through photographs",
+        "domain": {
+          "gryffindor": "photo"
+        }
+      },
+      {
+        "id": "d",
+        "label": "A campaign that reached its audience",
+        "weights": {
+          "slytherin": 3
+        },
+        "trait": "you connect campaigns with audiences",
+        "domain": {
+          "slytherin": "social"
+        }
+      }
+    ]
   },
   {
-    id: "explain",
-    theme: "Communication",
-    prompt: "You have to explain a project to a room of first-years. How do you do it?",
-    options: [
-      { id: "a", label: "A live demo, with the code on screen", weights: { software: 2, outreach: 1 }, trait: "you explain with a live demo", domain: { software: "java" } },
-      { id: "b", label: "Pass the device around the room", weights: { hardware: 3 }, trait: "you let people hold the thing you made", domain: { hardware: "iot" } },
-      { id: "c", label: "A short film or a poster that says it all", weights: { creativity: 3 }, trait: "you tell the story with a film or a poster", domain: { creativity: "graphic" } },
-      { id: "d", label: "Just talk. I love a room.", weights: { outreach: 3 }, trait: "you are comfortable holding a room", domain: { outreach: "venture" } },
-    ],
+    "id": "practice",
+    "theme": "Learning",
+    "prompt": "Which kind of learning session sounds most appealing?",
+    "options": [
+      {
+        "id": "a",
+        "label": "A challenging puzzle to reason through",
+        "weights": {
+          "ravenclaw": 3
+        },
+        "trait": "you like reasoning through challenges",
+        "domain": {
+          "ravenclaw": "competitive"
+        }
+      },
+      {
+        "id": "b",
+        "label": "A workshop building a cloud application",
+        "weights": {
+          "hufflepuff": 3
+        },
+        "trait": "you like building applications in the cloud",
+        "domain": {
+          "hufflepuff": "cloud"
+        }
+      },
+      {
+        "id": "c",
+        "label": "A hands-on design critique",
+        "weights": {
+          "gryffindor": 3
+        },
+        "trait": "you like refining visual designs",
+        "domain": {
+          "gryffindor": "uiux"
+        }
+      },
+      {
+        "id": "d",
+        "label": "A workshop on pitching an idea",
+        "weights": {
+          "slytherin": 3
+        },
+        "trait": "you enjoy developing a pitch",
+        "domain": {
+          "slytherin": "venture"
+        }
+      }
+    ]
   },
   {
-    id: "role",
-    theme: "Leadership",
-    prompt: "In a team, which role do you naturally end up in?",
-    options: [
-      { id: "a", label: "The one who plans how it all fits together", weights: { software: 2, hardware: 1 }, trait: "you plan how the pieces fit together", domain: { software: "java" } },
-      { id: "b", label: "The one who makes sure it works on demo day", weights: { hardware: 3 }, trait: "you make sure it works on demo day", domain: { hardware: "iot" } },
-      { id: "c", label: "The one who holds the vision and the taste", weights: { creativity: 3 }, trait: "you hold a team's vision and taste", domain: { creativity: "graphic" } },
-      { id: "d", label: "The one who keeps everyone talking", weights: { outreach: 3 }, trait: "you keep a team talking to each other", domain: { outreach: "marketing" } },
-    ],
+    "id": "launch",
+    "theme": "Launching a project",
+    "prompt": "What part of a launch would you take on?",
+    "options": [
+      {
+        "id": "a",
+        "label": "Analyse the results and ask what they reveal",
+        "weights": {
+          "ravenclaw": 3
+        },
+        "trait": "you interpret results",
+        "domain": {
+          "ravenclaw": "data"
+        }
+      },
+      {
+        "id": "b",
+        "label": "Get the application ready to run",
+        "weights": {
+          "hufflepuff": 3
+        },
+        "trait": "you make the application ready to use",
+        "domain": {
+          "hufflepuff": "web"
+        }
+      },
+      {
+        "id": "c",
+        "label": "Edit the launch video",
+        "weights": {
+          "gryffindor": 3
+        },
+        "trait": "you shape video for an audience",
+        "domain": {
+          "gryffindor": "video"
+        }
+      },
+      {
+        "id": "d",
+        "label": "Plan the launch event",
+        "weights": {
+          "slytherin": 3
+        },
+        "trait": "you organise events",
+        "domain": {
+          "slytherin": "marketing"
+        }
+      }
+    ]
   },
   {
-    id: "collab",
-    theme: "Collaboration",
-    prompt: "What does your best collaboration look like?",
-    options: [
-      { id: "a", label: "Pair programming until the tests go green", weights: { software: 3 }, trait: "you love pairing until the tests pass", domain: { software: "web" } },
-      { id: "b", label: "A shared bench covered in parts and wires", weights: { hardware: 3 }, trait: "you collaborate best over a bench of parts", domain: { hardware: "iot" } },
-      { id: "c", label: "A critique session where the work keeps getting better", weights: { creativity: 3 }, trait: "you thrive in critique sessions", domain: { creativity: "photo" } },
-      { id: "d", label: "A campaign that gets the whole campus involved", weights: { outreach: 3 }, trait: "you like campaigns that involve the whole campus", domain: { outreach: "marketing" } },
-    ],
-  },
+    "id": "collab",
+    "theme": "Collaboration",
+    "prompt": "What makes a collaboration rewarding?",
+    "options": [
+      {
+        "id": "a",
+        "label": "Discovering something unexpected",
+        "weights": {
+          "ravenclaw": 3
+        },
+        "trait": "you value discovery",
+        "domain": {
+          "ravenclaw": "ai"
+        }
+      },
+      {
+        "id": "b",
+        "label": "Finishing a working prototype together",
+        "weights": {
+          "hufflepuff": 3
+        },
+        "trait": "you value building together",
+        "domain": {
+          "hufflepuff": "iot"
+        }
+      },
+      {
+        "id": "c",
+        "label": "Making something expressive together",
+        "weights": {
+          "gryffindor": 3
+        },
+        "trait": "you value creative expression",
+        "domain": {
+          "gryffindor": "photo"
+        }
+      },
+      {
+        "id": "d",
+        "label": "Getting others excited to participate",
+        "weights": {
+          "slytherin": 3
+        },
+        "trait": "you motivate others to participate",
+        "domain": {
+          "slytherin": "social"
+        }
+      }
+    ]
+  }
 ];
 
-export const SORTING_HOUSE_ORDER: HouseId[] = ["software", "hardware", "creativity", "outreach"];
+export const SORTING_HOUSE_ORDER: HouseId[] = ["ravenclaw", "hufflepuff", "gryffindor", "slytherin"];
 
 export type Tally = Record<HouseId, number>;
 
 export function emptyTally(): Tally {
-  return { software: 0, hardware: 0, creativity: 0, outreach: 0 };
+  return { ravenclaw: 0, hufflepuff: 0, gryffindor: 0, slytherin: 0 };
 }
 
 /** answers[i] is the option id chosen for SORTING_QUESTIONS[i]. */

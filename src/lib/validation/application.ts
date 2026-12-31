@@ -47,7 +47,7 @@ export const houseSchema = z.object({
   subdomains: z
     .array(z.string())
     .min(1, { error: "Pick at least one discipline within your house." })
-    .max(4, { error: "Choose up to four disciplines." })
+    .max(5, { error: "Choose up to five disciplines." })
     .refine((ids) => ids.every((id) => subdomainIds.has(id)), { error: "Unknown discipline selected." }),
 });
 
