@@ -1,0 +1,282 @@
+[
+  {
+    "id": "ravenclaw",
+    "numeral": "I",
+    "name": "Ravenclaw",
+    "title": "the House of Ravenclaw",
+    "tagline": "Where curiosity becomes discovery.",
+    "identity": [
+      "Discover",
+      "Curiosity",
+      "Insight"
+    ],
+    "summary": "Curiosity drives students to find patterns, investigate flaws and solve puzzles.",
+    "environment": "An endless library where manuscripts drift between the stacks and constellations map every idea.",
+    "palette": {
+      "bg": "#0b1322",
+      "primary": "#18283f",
+      "metal": "#b9c3cf",
+      "accent": "#b89b59",
+      "glow": "#7fa6ff",
+      "text": "#e7ecf3"
+    },
+    "domains": [
+      {
+        "id": "ai",
+        "label": "AI / ML",
+        "blurb": "Explore intelligent systems and learning from data.",
+        "prerequisites": [
+          "Describe what interests you about AI / ML.",
+          "Share a project, class or activity you have enjoyed.",
+          "Explain a skill you would like to develop.",
+          "Bring a question you would like to explore.",
+          "Describe how you like to work with a team."
+        ]
+      },
+      {
+        "id": "data",
+        "label": "Data Science & Analytics",
+        "blurb": "Find patterns and meaning in data.",
+        "prerequisites": [
+          "Describe what interests you about Data Science & Analytics.",
+          "Share a project, class or activity you have enjoyed.",
+          "Explain a skill you would like to develop.",
+          "Bring a question you would like to explore.",
+          "Describe how you like to work with a team."
+        ]
+      },
+      {
+        "id": "cyber",
+        "label": "Cyber Security",
+        "blurb": "Explore the discipline of cyber security.",
+        "prerequisites": [
+          "Describe what interests you about Cyber Security.",
+          "Share a project, class or activity you have enjoyed.",
+          "Explain a skill you would like to develop.",
+          "Bring a question you would like to explore.",
+          "Describe how you like to work with a team."
+        ]
+      },
+      {
+        "id": "competitive",
+        "label": "Competitive Programming",
+        "blurb": "Solve programming challenges under time constraints.",
+        "prerequisites": [
+          "Describe what interests you about Competitive Programming.",
+          "Share a project, class or activity you have enjoyed.",
+          "Explain a skill you would like to develop.",
+          "Bring a question you would like to explore.",
+          "Describe how you like to work with a team."
+        ]
+      }
+    ],
+    "motif": "constellation"
+  },
+  {
+    "id": "hufflepuff",
+    "numeral": "II",
+    "name": "Hufflepuff",
+    "title": "the House of Hufflepuff",
+    "tagline": "Build what others can use.",
+    "identity": [
+      "Build",
+      "Patience",
+      "Teamwork"
+    ],
+    "summary": "Patient teamwork turns a sensor on a desk into an app someone can use. Build brings hardware and software teams together.",
+    "environment": "A workshop where circuits, sketches and working prototypes fill the benches.",
+    "palette": {
+      "bg": "#07130e",
+      "primary": "#173c2c",
+      "metal": "#9aa39e",
+      "accent": "#e9c96d",
+      "glow": "#46d996",
+      "text": "#e4efe8"
+    },
+    "domains": [
+      {
+        "id": "web",
+        "label": "Web Development",
+        "blurb": "Build websites and web applications.",
+        "prerequisites": [
+          "Describe what interests you about Web Development.",
+          "Share a project, class or activity you have enjoyed.",
+          "Explain a skill you would like to develop.",
+          "Bring a question you would like to explore.",
+          "Describe how you like to work with a team."
+        ]
+      },
+      {
+        "id": "app",
+        "label": "App Development",
+        "blurb": "Create applications for mobile devices.",
+        "prerequisites": [
+          "Describe what interests you about App Development.",
+          "Share a project, class or activity you have enjoyed.",
+          "Explain a skill you would like to develop.",
+          "Bring a question you would like to explore.",
+          "Describe how you like to work with a team."
+        ]
+      },
+      {
+        "id": "java",
+        "label": "Java",
+        "blurb": "Build applications with the Java language.",
+        "prerequisites": [
+          "Describe what interests you about Java.",
+          "Share a project, class or activity you have enjoyed.",
+          "Explain a skill you would like to develop.",
+          "Bring a question you would like to explore.",
+          "Describe how you like to work with a team."
+        ]
+      },
+      {
+        "id": "cloud",
+        "label": "Cloud Computing",
+        "blurb": "Build and operate cloud-based services.",
+        "prerequisites": [
+          "Describe what interests you about Cloud Computing.",
+          "Share a project, class or activity you have enjoyed.",
+          "Explain a skill you would like to develop.",
+          "Bring a question you would like to explore.",
+          "Describe how you like to work with a team."
+        ]
+      },
+      {
+        "id": "iot",
+        "label": "IoT & Embedded Systems",
+        "blurb": "Connect sensors and devices with software.",
+        "prerequisites": [
+          "Describe what interests you about IoT & Embedded Systems.",
+          "Share a project, class or activity you have enjoyed.",
+          "Explain a skill you would like to develop.",
+          "Bring a question you would like to explore.",
+          "Describe how you like to work with a team."
+        ]
+      }
+    ],
+    "motif": "gear"
+  },
+  {
+    "id": "gryffindor",
+    "numeral": "III",
+    "name": "Gryffindor",
+    "title": "the House of Gryffindor",
+    "tagline": "Give imagination a form.",
+    "identity": [
+      "Create",
+      "Courage",
+      "Expression"
+    ],
+    "summary": "Creative courage means pitching an unusual design or choosing the shot that tells the story.",
+    "environment": "A grand gallery where paintings breathe and every brushstroke leaves a trace of gold.",
+    "palette": {
+      "bg": "#170a0d",
+      "primary": "#651f29",
+      "metal": "#d9c6a2",
+      "accent": "#f2e9d7",
+      "glow": "#ffb38a",
+      "text": "#f6ece0"
+    },
+    "domains": [
+      {
+        "id": "uiux",
+        "label": "UI/UX & Graphic Design",
+        "blurb": "Shape useful interfaces and visual identities.",
+        "prerequisites": [
+          "Describe what interests you about UI/UX & Graphic Design.",
+          "Share a project, class or activity you have enjoyed.",
+          "Explain a skill you would like to develop.",
+          "Bring a question you would like to explore.",
+          "Describe how you like to work with a team."
+        ]
+      },
+      {
+        "id": "video",
+        "label": "Video Editing",
+        "blurb": "Bring footage together to tell a story.",
+        "prerequisites": [
+          "Describe what interests you about Video Editing.",
+          "Share a project, class or activity you have enjoyed.",
+          "Explain a skill you would like to develop.",
+          "Bring a question you would like to explore.",
+          "Describe how you like to work with a team."
+        ]
+      },
+      {
+        "id": "photo",
+        "label": "Photography",
+        "blurb": "Capture stories through light and composition.",
+        "prerequisites": [
+          "Describe what interests you about Photography.",
+          "Share a project, class or activity you have enjoyed.",
+          "Explain a skill you would like to develop.",
+          "Bring a question you would like to explore.",
+          "Describe how you like to work with a team."
+        ]
+      }
+    ],
+    "motif": "brush"
+  },
+  {
+    "id": "slytherin",
+    "numeral": "IV",
+    "name": "Slytherin",
+    "title": "the House of Slytherin",
+    "tagline": "Connect people. Create impact.",
+    "identity": [
+      "Lead",
+      "Initiative",
+      "Resourcefulness"
+    ],
+    "summary": "Ambition and resourcefulness help students pitch ideas, win partners and draw a crowd. Leading starts with taking initiative, including for first-years.",
+    "environment": "A warm hall of messages where letters take flight and lantern-lit paths connect every voice.",
+    "palette": {
+      "bg": "#140d06",
+      "primary": "#3a2410",
+      "metal": "#c9a86a",
+      "accent": "#b9822f",
+      "glow": "#ffc163",
+      "text": "#f4ead8"
+    },
+    "domains": [
+      {
+        "id": "venture",
+        "label": "Entrepreneurship",
+        "blurb": "Pitch ideas and explore opportunities.",
+        "prerequisites": [
+          "Describe what interests you about Entrepreneurship.",
+          "Share a project, class or activity you have enjoyed.",
+          "Explain a skill you would like to develop.",
+          "Bring a question you would like to explore.",
+          "Describe how you like to work with a team."
+        ]
+      },
+      {
+        "id": "social",
+        "label": "Social Media & PR",
+        "blurb": "Share the society's story and connect with its audience.",
+        "prerequisites": [
+          "Describe what interests you about Social Media & PR.",
+          "Share a project, class or activity you have enjoyed.",
+          "Explain a skill you would like to develop.",
+          "Bring a question you would like to explore.",
+          "Describe how you like to work with a team."
+        ]
+      },
+      {
+        "id": "marketing",
+        "label": "Marketing & Event Management",
+        "blurb": "Plan campaigns and bring campus events to life.",
+        "prerequisites": [
+          "Describe what interests you about Marketing & Event Management.",
+          "Share a project, class or activity you have enjoyed.",
+          "Explain a skill you would like to develop.",
+          "Bring a question you would like to explore.",
+          "Describe how you like to work with a team."
+        ]
+      }
+    ],
+    "motif": "envelope"
+  }
+]

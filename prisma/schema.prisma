@@ -1,0 +1,61 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Application {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  reference     String   @unique @db.Text
+  fullName      String   @map("full_name") @db.Text
+  rollNumber    String   @map("roll_number") @db.Text
+  rollNumberKey String   @unique(map: "applications_roll_key_unique") @map("roll_number_key") @db.Text
+  email         String   @db.Text
+  emailKey      String   @unique(map: "applications_email_key_unique") @map("email_key") @db.Text
+  phone         String   @db.Text
+  yearOfStudy   String   @map("year_of_study") @db.Text
+  branch        String   @db.Text
+  house         String   @db.Text
+  subdomains    String[]
+  skills        String   @db.Text
+  experience    String?  @db.Text
+  projects      String?  @db.Text
+  portfolioUrl  String?  @map("portfolio_url") @db.Text
+  interests     String?  @db.Text
+  whyJoin       String   @map("why_join") @db.Text
+  learn         String   @db.Text
+  contribute    String   @db.Text
+  consentAt     DateTime @map("consent_at") @db.Timestamptz(6)
+  status        String   @default("submitted") @db.Text
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([house], map: "applications_house_idx")
+  @@index([createdAt(sort: Desc)], map: "applications_created_idx")
+  @@map("applications")
+}
+
+model RecruitmentHouse {
+  id        String              @id @db.Text
+  name      String              @db.Text
+  identity  String              @db.Text
+  summary   String              @db.Text
+  sortOrder Int                 @map("sort_order")
+  domains   RecruitmentDomain[]
+
+  @@map("recruitment_houses")
+}
+
+model RecruitmentDomain {
+  id        String           @id @db.Text
+  houseId   String           @map("house_id") @db.Text
+  label     String           @db.Text
+  blurb     String           @db.Text
+  sortOrder Int              @map("sort_order")
+  house     RecruitmentHouse @relation(fields: [houseId], references: [id])
+
+  @@index([houseId], map: "recruitment_domains_house_idx")
+  @@map("recruitment_domains")
+}

@@ -19,6 +19,10 @@ import { WebVisual } from "./WebVisual";
 import { WritingVisual } from "./WritingVisual";
 
 const VISUALS: Record<string, ComponentType<VisualProps>> = {
+  competitive: JavaVisual,
+  app: AndroidVisual,
+  video: PhotoVisual,
+  social: MarketingVisual,
   iot: IotVisual,
   web: WebVisual,
   ai: AiVisual,

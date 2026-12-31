@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { applicationSchema } from "@/lib/validation/application";
-import { DatabaseNotConfiguredError, getPool } from "@/lib/server/db";
+import { DatabaseNotConfiguredError, getPrisma } from "@/lib/server/db";
 
 /**
  * POST /api/recruitment
@@ -91,35 +91,30 @@ export async function POST(req: Request) {
   const reference = makeReference();
 
   try {
-    const pool = getPool();
-    await pool.query(
-      `insert into applications (
-         reference, full_name, roll_number, roll_number_key, email, email_key, phone,
-         year_of_study, branch, house, subdomains, skills, experience, projects,
-         portfolio_url, interests, why_join, learn, contribute, consent_at
-       ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19, now())`,
-      [
+    await getPrisma().application.create({
+      data: {
         reference,
-        a.fullName,
-        a.rollNumber,
-        a.rollNumber.replace(/\s+/g, "").toUpperCase(),
-        a.email,
-        a.email.toLowerCase(),
-        a.phone,
-        a.year,
-        a.branch,
-        a.house,
-        a.subdomains,
-        a.skills,
-        a.experience || null,
-        a.projects || null,
-        a.portfolio || null,
-        a.interests || null,
-        a.whyJoin,
-        a.learn,
-        a.contribute,
-      ],
-    );
+        fullName: a.fullName,
+        rollNumber: a.rollNumber,
+        rollNumberKey: a.rollNumber.replace(/\s+/g, "").toUpperCase(),
+        email: a.email,
+        emailKey: a.email.toLowerCase(),
+        phone: a.phone,
+        yearOfStudy: a.year,
+        branch: a.branch,
+        house: a.house,
+        subdomains: a.subdomains,
+        skills: a.skills,
+        experience: a.experience || null,
+        projects: a.projects || null,
+        portfolioUrl: a.portfolio || null,
+        interests: a.interests || null,
+        whyJoin: a.whyJoin,
+        learn: a.learn,
+        contribute: a.contribute,
+        consentAt: new Date(),
+      },
+    });
     return json(201, { ok: true, reference, name: a.fullName.split(/\s+/)[0] });
   } catch (err) {
     if (err instanceof DatabaseNotConfiguredError) {
@@ -130,10 +125,10 @@ export async function POST(req: Request) {
         message: "Applications are not open yet: the recruitment archive is not connected. Please try again later.",
       });
     }
-    const code = (err as { code?: string; constraint?: string }).code;
-    if (code === "23505") {
-      const constraint = (err as { constraint?: string }).constraint ?? "";
-      const field = constraint.includes("roll") ? "rollNumber" : "email";
+    const databaseError = err as { code?: string; meta?: { target?: unknown } };
+    const target = JSON.stringify(databaseError.meta?.target ?? "");
+    if (databaseError.code === "P2002" && /email|roll/i.test(target)) {
+      const field = /roll/i.test(target) ? "rollNumber" : "email";
       return json(409, {
         ok: false,
         error: "duplicate",
@@ -144,7 +139,7 @@ export async function POST(req: Request) {
         fields: { [field]: "Already received. Each student may apply once." },
       });
     }
-    console.error("[recruitment] insert failed:", code ?? (err as Error).message);
+    console.error("[recruitment] insert failed:", databaseError.code ?? (err as Error).message);
     return json(500, { ok: false, error: "server", message: "The archive could not record your application. Please try again." });
   }
 }

@@ -72,7 +72,7 @@ function useCrestParts(house: House) {
       clearcoat: 1,
       clearcoatRoughness: 0.28,
     });
-    const accent = house.id === "creativity" ? "#d9b26a" : house.palette.accent;
+    const accent = house.id === "gryffindor" ? "#d9b26a" : house.palette.accent;
     const gilt = new THREE.MeshStandardMaterial({
       color: accent,
       metalness: 0.92,

@@ -216,7 +216,7 @@ export function CodexIntro({ onOpen }: { onOpen: (id: string) => void }) {
             {CODEX_INTRO}
           </p>
           <p data-intro-in className="t-narrative mt-4 max-w-[46ch] text-[1rem] text-parchment/65">
-            Every discipline has a plate in this codex: what it is, and the five things its leads look for.
+            Every discipline has a plate in this codex: what it is, and ideas for preparing for it.
           </p>
           <div data-intro-in aria-hidden="true" className="mt-10 flex flex-col items-center gap-2 text-gold/70">
             <span className="font-ui font-medium uppercase tracking-[0.36em] text-[0.56rem]">Turn the pages</span>

@@ -1,3 +1,5 @@
+import type { HouseId } from "./houses";
+
 /**
  * Site-wide configuration and editorial content.
  *
@@ -14,7 +16,7 @@ export const SITE = {
   /** Placeholder: set to the society's real contact address before launch. */
   contactEmail: { value: "recruitment@example.edu", placeholder: true },
   /** Placeholder: the university name, used in the legacy section and footer. */
-  university: { value: "Your University", placeholder: true },
+  university: { value: "KIIT", placeholder: false },
   socials: [
     // Placeholders: replace with real profiles. Empty href hides the link.
     { label: "Instagram", href: "", placeholder: true },
@@ -139,7 +141,7 @@ export const TIMELINE: TimelineEntry[] = [
 export interface Project {
   id: string;
   name: Placeholder<string>;
-  house: "software" | "hardware" | "creativity" | "outreach";
+  house: HouseId;
   summary: Placeholder<string>;
   description: Placeholder<string>;
   stack: Placeholder<string[]>;
@@ -156,9 +158,9 @@ export interface Project {
 export const PROJECTS: Project[] = [
   {
     id: "artefact-software",
-    house: "software",
-    name: { value: "Software artefact", placeholder: true },
-    summary: { value: "A software project by E Labs members.", placeholder: true },
+    house: "ravenclaw",
+    name: { value: "Discover artefact", placeholder: true },
+    summary: { value: "A discovery or analysis project by E Labs members.", placeholder: true },
     description: { value: "Replace with the real project description: the problem, what was built and what it achieved.", placeholder: true },
     stack: { value: ["Add", "technologies"], placeholder: true },
     team: { value: ["Add team members"], placeholder: true },
@@ -167,9 +169,9 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "artefact-hardware",
-    house: "hardware",
-    name: { value: "Hardware artefact", placeholder: true },
-    summary: { value: "A hardware or embedded project by E Labs members.", placeholder: true },
+    house: "hufflepuff",
+    name: { value: "Build artefact", placeholder: true },
+    summary: { value: "A software or hardware project by E Labs members.", placeholder: true },
     description: { value: "Replace with the real project description, components used and outcomes.", placeholder: true },
     stack: { value: ["Add", "components"], placeholder: true },
     team: { value: ["Add team members"], placeholder: true },
@@ -178,8 +180,8 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "artefact-creativity",
-    house: "creativity",
-    name: { value: "Creative artefact", placeholder: true },
+    house: "gryffindor",
+    name: { value: "Create artefact", placeholder: true },
     summary: { value: "A design, film or photography project by E Labs members.", placeholder: true },
     description: { value: "Replace with the real project description and process.", placeholder: true },
     stack: { value: ["Add", "tools"], placeholder: true },
@@ -189,9 +191,9 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "artefact-outreach",
-    house: "outreach",
-    name: { value: "Outreach artefact", placeholder: true },
-    summary: { value: "A campaign, event or partnership led by E Labs members.", placeholder: true },
+    house: "slytherin",
+    name: { value: "Lead artefact", placeholder: true },
+    summary: { value: "A venture, campaign or event led by E Labs members.", placeholder: true },
     description: { value: "Replace with the real campaign or event description and its reach.", placeholder: true },
     stack: { value: ["Add", "channels"], placeholder: true },
     team: { value: ["Add team members"], placeholder: true },

@@ -12,7 +12,7 @@ import { CodexIntro } from "./CodexIntro";
 import { CodexBrowser } from "./CodexBrowser";
 import { SealPath } from "./SealPath";
 import { OPEN_EVENT, openCodex, type OpenCodexDetail } from "./openCodex";
-import { FOLIOS, FOLIO_BY_ID, GOLD_INK, PREREQUISITES_PDF, ROMAN } from "./content";
+import { FOLIOS, FOLIO_BY_ID, GOLD_INK, ROMAN } from "./content";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -34,7 +34,7 @@ export function CodexOpening() {
 
 /**
  * The Codex of Disciplines: the fifteen real E Labs domains, what each one
- * looks for, and how joining works. The animated plates are ported from the
+ * preparation suggestions, and how joining works. The animated plates are ported from the
  * E Labs site's domain visuals and re-inked in gold on obsidian.
  */
 export function DisciplinesCodex() {
@@ -135,7 +135,7 @@ function CodexCall({ onApply }: { onApply: () => void }) {
           Choose a discipline. <span className="text-gilded">Write your name.</span>
         </h3>
         <p data-call-in className="t-narrative mt-5 max-w-[42ch] text-parchment/75">
-          Keep the E-Labs Domain Prerequisites beside you while you write: every discipline, and what each one looks for.
+          Keep the house guide beside you while you write. It lists all fifteen domains and their identities.
         </p>
         <div data-call-in className="mt-10 flex flex-col items-center gap-5 sm:flex-row sm:gap-9">
           <button ref={cta} type="button" onClick={onApply} className="btn-arcane whitespace-nowrap" data-cursor="glow">
@@ -145,11 +145,11 @@ function CodexCall({ onApply }: { onApply: () => void }) {
             <span className="btn-corner br" />
             Open the Enchanted Diary
           </button>
-          <a href={PREREQUISITES_PDF} download className="btn-quiet ink-link whitespace-nowrap">
+          <a href="/docs/e-labs-house-guide.md" download className="btn-quiet ink-link whitespace-nowrap">
             <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" aria-hidden="true">
               <path d="M8 2 V11 M4 7.5 L8 11.5 L12 7.5 M3 14 H13" fill="none" stroke="currentColor" strokeWidth="1.2" />
             </svg>
-            Domain prerequisites (PDF)
+            House guide
           </a>
         </div>
       </div>

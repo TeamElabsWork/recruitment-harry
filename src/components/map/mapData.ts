@@ -34,10 +34,10 @@ export interface MapWing {
 }
 
 export const WINGS: MapWing[] = [
-  { id: "software", place: "The Infinite Library", tint: "#1f3d6b", rect: { x: 150, y: 140, w: 410, h: 260 }, label: { x: 355, y: 112 } },
-  { id: "hardware", place: "The Forge of Circuits", tint: "#18573a", rect: { x: 976, y: 140, w: 410, h: 260 }, label: { x: 1181, y: 112 } },
-  { id: "creativity", place: "The Atelier of Light", tint: "#7c1d2a", rect: { x: 150, y: 600, w: 410, h: 260 }, label: { x: 355, y: 902 } },
-  { id: "outreach", place: "The Messenger's Hall", tint: "#7a4810", rect: { x: 976, y: 600, w: 410, h: 260 }, label: { x: 1181, y: 902 } },
+  { id: "ravenclaw", place: "The Infinite Library", tint: "#1f3d6b", rect: { x: 150, y: 140, w: 410, h: 260 }, label: { x: 355, y: 112 } },
+  { id: "hufflepuff", place: "The Forge of Circuits", tint: "#18573a", rect: { x: 976, y: 140, w: 410, h: 260 }, label: { x: 1181, y: 112 } },
+  { id: "gryffindor", place: "The Atelier of Light", tint: "#7c1d2a", rect: { x: 150, y: 600, w: 410, h: 260 }, label: { x: 355, y: 902 } },
+  { id: "slytherin", place: "The Messenger's Hall", tint: "#7a4810", rect: { x: 976, y: 600, w: 410, h: 260 }, label: { x: 1181, y: 902 } },
 ];
 
 export const CHAMBER = { cx: 768, cy: 500, r: 108 };

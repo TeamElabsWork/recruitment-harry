@@ -227,10 +227,10 @@ function OutreachWing() {
 }
 
 const WING_BODY: Record<HouseId, () => ReactNode> = {
-  software: SoftwareWing,
-  hardware: HardwareWing,
-  creativity: CreativityWing,
-  outreach: OutreachWing,
+  ravenclaw: SoftwareWing,
+  hufflepuff: HardwareWing,
+  gryffindor: CreativityWing,
+  slytherin: OutreachWing,
 };
 
 /* ---------- the map ---------- */

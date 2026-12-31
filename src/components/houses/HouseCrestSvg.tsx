@@ -13,7 +13,7 @@ export function HouseCrestSvg({ house, className, style }: { house: House; class
   const metal = `crest-metal-${house.id}`;
   const gilt = `crest-gilt-${house.id}`;
   const emblem = emblemFor(house.motif).map(polyToPath).join(" ");
-  const giltColor = house.id === "creativity" ? "#d9b26a" : p.accent;
+  const giltColor = house.id === "gryffindor" ? "#d9b26a" : p.accent;
   return (
     <svg viewBox={SVG_VIEWBOX} className={className} style={style} aria-hidden focusable="false">
       <defs>

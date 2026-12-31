@@ -2,12 +2,11 @@ import { HOUSES, type House, type HouseDomain } from "@/config/houses";
 
 /**
  * Copy for the Codex of Disciplines. Domain data is read from HOUSES; the
- * lines below come from the "E-Labs Domain Prerequisites" PDF (Recruitment,
- * October 2026). Nothing here may be invented.
+ * preparation prompts are suggestions, not formal entry requirements.
  */
 export const CODEX_INTRO = "No gatekeeping: we look for curiosity and follow-through.";
 
-export const PREREQUISITES_PDF = "/docs/e-labs-domain-prerequisites.pdf";
+
 
 export const JOIN_STEPS = [
   { title: "Apply", text: "Pick a domain and fill in a short form: who you are, what you've built, and why this domain." },

@@ -43,3 +43,6 @@ next-env.d.ts
 
 # local test screenshots
 /*.png
+
+# Generated Prisma Client
+/src/generated/prisma/
